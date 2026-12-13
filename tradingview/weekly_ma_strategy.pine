@@ -26,13 +26,48 @@
 //     "Fixed %" mode uses the same 5% for every stock (the original rule).
 //   Sell
 //     Only when the price touches the stop (on a gap down, at the open).
-//     Optional "early exit" (off by default): see the setting's tooltip.
+//
+// THREE STRATEGIES ("Active strategy" setting)
+//   Steady Trend (weekly) - the rule above, checked once a week (default).
+//   Agile Trend (daily)   - the same rule with two daily changes, needs a daily check:
+//     * Below the SMA200 it buys after a turn that holds for two DAYS in a row (EMA8 above EMA21
+//       and the close above EMA8 on both daily closes), at the second day's close.
+//     * Early exit on an SMA50 rejection (see the Active strategy tooltip).
+//   Snapback (daily)      - short-term mean reversion, see below.
+//
+// TIMEFRAMES
+//   Daily is the tested default. On a 1h / 4h (or other intraday) chart the same rules run
+//   literally on the chart's bars: every length counts BARS of the chart (SMA200 = 200 hourly bars,
+//   about a month on 1h), "2nd day" becomes the 2nd bar, the Friday rules act on every Friday bar
+//   and the stop buffer uses the bars' ATR. Tested 2026-12 on 25 tickers, 2024-09..2026-12
+//   (research/weekly_trend/INTRADAY_STUDY.md), equal-weight pooled return / max drop:
+//     Steady   D +69% / -32%, 4h +34% / -28%, 1h +40% / -15%
+//     Agile    D +74% / -36%, 4h +22% / -30%, 1h  +3% / -27%
+//     Snapback D   0% / -21%, 4h +18% / -23%, 1h  +3% / -30%
+//   Costs grow a lot on intraday (many more trades). Per the pre-registered rule no intraday
+//   timeframe beat daily; intraday mode is offered as-is, untested beyond that. The 12-month /
+//   3-year table samples the equity at each day's last bar, so it needs enough intraday history loaded.
 //
 // HOW TO USE IT EACH WEEK (after Friday's close)
 //   - For every stock you hold, read "Your stop" in the table. If it is HIGHER than the
 //     stop-loss order you have at your broker, raise your order to it. Never lower it.
 //   - "BUY at Monday open" means the rule would buy at the next open.
 //   - Place the stop as a stop-MARKET order, good-till-cancelled.
+//   - Bottom grid "Simulated: return ↓max drop": each strategy's simulated account and buy-and-hold
+//     over the last 12 months and 3 years (incl. 0.1% cost per trade side, marked to the close):
+//     return, then the largest drop from a peak. The active strategy is the first, highlighted row.
+//     The 3-year column needs ~4 years of daily bars on the chart. Because the
+//     simulation starts at the first loaded bar, a position may already be open a year ago.
+//
+// VOLUME (display only)
+//   Shown in the table and in the BUY labels; does NOT change any rule.
+//   A 2026-12 event study (research/weekly_trend/VOLUME_STUDY.md) found no predictive power for RVOL,
+//   up/down volume or distribution days on Steady Trend buys; read it as context only.
+//   - RVOL: a week's total volume divided by the average of the previous N completed weeks
+//     (default 10). "last wk" = the week that just ended; "this wk" = the week so far
+//     (on a Friday close that is the full week). Above 1.0x means busier than usual.
+//     BUY labels show "RVOL wk" for weekly-decision buys (Steady Trend) and "RVOL day" (the buy day's
+//     volume versus its 50-day average) for Agile Trend daily buys and Snapback buys.
 //
 // WHAT THE CHART SHOWS
 //   Blue = SMA200, orange = SMA50, teal = EMA8, purple = EMA21.
@@ -41,6 +76,17 @@
 //   The simulated trades start from the first bar loaded on the chart, so they can differ
 //   from YOUR real positions - always use "Your stop" for your own holdings.
 //
+// SNAPBACK (DAILY) - OPTIONAL MEAN-REVERSION MODE
+//   When selected, the chart, table and alerts switch to this short-term "buy the dip" rule
+//   (the trend rules keep running in the background only for the 12-month comparison):
+//     Buy  at the next open after a close with RSI(5) < 30 OR close below the lower
+//          Bollinger band (SMA20 - 1.5 standard deviations).
+//     Sell at the next open after a close with RSI(5) > 70 OR close above the upper band.
+//     Stop 10% below the entry (adjustable, 0 = none). Needs a DAILY check.
+//   Tested 2007-2026 on the same baskets: it worked in sideways years (e.g. AMZN 2025-26)
+//   but lagged the trend rule in 13 of 15 basket/period tests, missed most of every strong
+//   trend and gave no crash protection. Use it only on names you judge to be range-bound.
+//
 // LIMITATIONS
 //   Backtested on a handful of stock, sector-ETF, commodity and crypto baskets
 //   (2020-2026, 2015-2020 and 2007-2012). The volatility buffer beat the fixed 5% on most
@@ -48,13 +94,49 @@
 //   bull markets; on very volatile speculative stocks the stops can be far away (20-30%).
 //   Results depend on the data source: use the index/ETF/stock itself, not CFDs or
 //   continuous futures, whose daily bars and roll gaps differ.
+//   Crypto volume is per exchange and may be unrepresentative of the whole market. Indices
+//   without volume data show "no volume data" in the RVOL row.
 //   This is an educational tool, not investment advice.
 // =====================================================================================
 indicator("Weekly Trend Rule (SMA200 + EMA8/21)", shorttitle="Weekly Trend Rule", overlay=true, max_labels_count=500)
 
 // ---- Settings ------------------------------------------------------------------------
-GRP_RULE = "Rule"
+GRP_STRAT = "Strategy"
+GRP_RULE = "Trend rule"
 GRP_VIEW = "Display"
+GRP_MR   = "Snapback (mean reversion)"
+GRP_VOL  = "Volume"
+
+N_STEADY = "Steady Trend (weekly)"
+N_AGILE  = "Agile Trend (daily)"
+N_SNAP   = "Snapback (daily)"
+strat = input.string(N_STEADY, "Active strategy", options=[N_STEADY, N_AGILE, N_SNAP], group=GRP_STRAT,
+     tooltip="Steady Trend (weekly): the SMA200 + EMA8/21 rule with weekly stops (default, tested best overall). " +
+             "Agile Trend (daily): the same rule with two daily changes, needs a daily check. " +
+             "1) Below the SMA200 it buys after two DAILY closes in a row with EMA8 above EMA21 and the close above EMA8 " +
+             "(instead of two Fridays), at the second day's close. Tested: higher returns in most baskets, but more false starts " +
+             "in long bear markets (2007-12 clearly worse). 2) Early exit: while holding, if the price is below " +
+             "the SMA50 but more than 10% above the SMA200, rallies to within 2% of the SMA50 and closes below it, and the NEXT day " +
+             "also closes below the SMA50, sell at that close. Tested: shallower drawdowns, helped on volatile/speculative stocks and " +
+             "commodities, hurt on strong-trend stocks; no clear return edge overall. " +
+             "Snapback (daily): mean reversion - buy at the next open after a close with RSI below the buy level OR below the lower Bollinger band; " +
+             "sell at the next open after a close with RSI above the sell level OR above the upper band; " +
+             "optional fixed stop below the entry price (default 10%, 0 = no stop). " +
+             "Tested: good in sideways years, clearly worse than the trend rule in trends and crashes. " +
+             "The chart labels, stop line, table and alerts follow the active strategy.")
+useMR = strat == N_SNAP
+useX2 = strat == N_AGILE
+
+// Wording helpers: on intraday charts the "day" of the daily rules is a bar of the chart.
+intra     = timeframe.isintraday
+barWord   = intra ? "bar" : "day"
+barCap    = intra ? "Bar" : "Day"
+thisClose = intra ? "this bar's close" : "today's close"
+nextClose = intra ? "next bar's close" : "tomorrow's close"
+thisBar   = intra ? "this bar" : "today"
+prevWord  = intra ? "previous bar" : "yesterday"
+// Chart timeframe for the table header, e.g. "1h", "4h", "15m".
+tfTxt = timeframe.isminutes ? (timeframe.multiplier % 60 == 0 ? str.tostring(math.floor(timeframe.multiplier / 60)) + "h" : str.tostring(timeframe.multiplier) + "m") : timeframe.isseconds ? str.tostring(timeframe.multiplier) + "s" : ""
 
 bufMode = input.string("Volatility", "Stop buffer", options=["Volatility", "Fixed %"], group=GRP_RULE,
      tooltip="How far below the moving average the stop-loss sits. Volatility: k x the 252-day average of ATR(14)/close, " +
@@ -65,17 +147,27 @@ bufMin  = input.float(2.0, "Volatility buffer: min (%)", minval=0.0, step=0.5, g
 bufMax  = input.float(12.0, "Volatility buffer: max (%)", minval=0.5, step=0.5, group=GRP_RULE) / 100
 stopPct = input.float(5.0, "Fixed buffer (%)", minval=0.0, step=0.5, group=GRP_RULE,
      tooltip="Used in 'Fixed %' mode, and in 'Volatility' mode until 252 bars of data exist.") / 100
-useX2   = input.bool(false, "Early exit on SMA50 rejection", group=GRP_RULE,
-     tooltip="Optional, needs a daily check. While holding, if the price is below the SMA50 but more than 10% above the SMA200, " +
-             "rallies to within 2% of the SMA50 and closes below it, and the NEXT day also closes below the SMA50, sell at that close. " +
-             "In tests it helped on volatile/speculative stocks and commodities and hurt on strong-trend stocks.")
+
+mrRsiLen = input.int(5, "RSI length", minval=2, group=GRP_MR)
+mrBuyLvl = input.float(30, "RSI buy below", group=GRP_MR)
+mrSelLvl = input.float(70, "RSI sell above", group=GRP_MR)
+mrBbLen  = input.int(20, "Bollinger length", minval=5, group=GRP_MR)
+mrBbMult = input.float(1.5, "Bollinger width (std dev)", minval=0.5, step=0.1, group=GRP_MR,
+     tooltip="Tested value: 1.5 (sample standard deviation, as in the backtest).")
+mrStopPct = input.float(10.0, "Stop below entry (%)", minval=0.0, step=0.5, group=GRP_MR,
+     tooltip="Fixed stop this far below the entry price, active from the day after the buy. Fills at the stop price, " +
+             "or at the open if the stock gaps below it. 0 = no stop. Tested: 10% slightly improved return and drawdown on AMZN (2 years).") / 100
+showBB   = input.bool(true, "Show Bollinger bands (mean-reversion mode)", group=GRP_MR)
 
 showMAs  = input.bool(true, "Show SMA50 / SMA200", group=GRP_VIEW)
 showEMAs = input.bool(true, "Show EMA8 / EMA21", group=GRP_VIEW)
 tblMode  = input.string("Compact", "Info table", options=["Compact", "Full", "Off"], group=GRP_VIEW,
-     tooltip="Compact: signal and your stop only. Full: also the moving-average values.")
+     tooltip="Compact: signal, your stop and RVOL. Full: also the moving-average values.")
 tblSizeIn = input.string("Small", "Table text size", options=["Tiny", "Small", "Normal"], group=GRP_VIEW)
 tblPosIn  = input.string("Bottom right", "Table position", options=["Bottom right", "Top right", "Bottom left", "Top left", "Bottom center"], group=GRP_VIEW)
+showVol    = input.bool(true, "Show volume info", group=GRP_VOL,
+     tooltip="Display only: does not change the buy/stop rule and has not been backtested.")
+rvolWeeks  = input.int(10, "RVOL: average of last N weeks", minval=2, group=GRP_VOL)
 tblSize   = tblSizeIn == "Tiny" ? size.tiny : tblSizeIn == "Normal" ? size.normal : size.small
 tblPos    = tblPosIn == "Top right" ? position.top_right : tblPosIn == "Bottom left" ? position.bottom_left : tblPosIn == "Top left" ? position.top_left : tblPosIn == "Bottom center" ? position.bottom_center : position.bottom_right
 
@@ -93,12 +185,8 @@ buf = bufMode == "Fixed %" or na(atrPct252) ? stopPct : math.max(bufMin, math.mi
 tierStop(c, s50, s200, b) =>
     (c > s50 and s50 > s200) ? s50 * (1 - b) : s200 * (1 - b)
 
-// Previous bar = last trading day of the previous week when evaluated on the week's first bar.
-c1     = close[1]
-s50_1  = sma50[1]
-s200_1 = sma200[1]
-e21_1  = ema21[1]
-buf_1  = buf[1]
+// Weekly decisions use LAST FRIDAY's close (wkC, wk50, ... below); in a week without a Friday bar
+// (holiday) the week's last bar. Markets with weekend bars (crypto) still decide on Friday, as in the backtest.
 
 newWeek = timeframe.change("W")
 isFri   = dayofweek == dayofweek.friday
@@ -108,73 +196,301 @@ ready   = not na(sma200) and not na(sma50)
 emaTurn = close < sma200 and ema8 > ema21 and close > ema8 and close > ema21
 anyBuyCond = ready and (close > sma200 or emaTurn)
 
-// ---- Simulated position --------------------------------------------------------------
-var bool  inPos       = false
-var float stopLvl     = na
-var int   kind        = 0      // 1 = bought above SMA200, 2 = bought below SMA200 (EMA turn)
-var float entryPx     = na
-var int   entryBar    = na
-var int   exitBar     = na
-var bool  friCondLast = false  // did last Friday's close meet a buy condition?
-
+// ---- Simulated positions -------------------------------------------------------------
+// Two independent copies of the trend rule run side by side: without and with the early exit
+// on an SMA50 rejection. The active one drives the chart and table; the other is only compared.
+var bool friCondLast = false   // did last Friday's close meet a buy condition?
+var bool friSeen = false       // did the current week have a Friday bar yet?
+// Last Friday's close and indicator values (for "Your stop" on the other days of the week).
+var float wkC = na
+var float wk50 = na
+var float wk200 = na
+var float wkE21 = na
+var float wkBuf = na
+// Holiday Friday: the previous week had NO Friday bar, so take that week's last bar instead
+// (otherwise friCondLast would still hold the Friday of two weeks ago). Markets with weekend
+// bars (crypto) always have a Friday, so for them nothing changes here.
+if newWeek and bar_index > 0
+    if not friSeen
+        friCondLast := anyBuyCond[1]
+        wkC   := close[1]
+        wk50  := sma50[1]
+        wk200 := sma200[1]
+        wkE21 := ema21[1]
+        wkBuf := buf[1]
+    friSeen := false
 prevFriCond = friCondLast      // value at the start of this bar (on a Friday: the previous Friday)
+// Simulated accounts start at 1.0 with 0.1% cost per side, as in the backtest.
+SIM_COST = 0.001
+// SMA50 rejection, day 1 = yesterday: close below SMA50 but >10% above SMA200, high within 2% of SMA50.
+rejectYesterday = close[1] < sma50[1] and close[1] > sma200[1] * 1.10 and high[1] >= sma50[1] * 0.98
+s200ok_1 = not na(sma200[1])
+// Agile Trend: did yesterday's close meet a buy condition (above SMA200 or EMA turn)?
+prevDayCond = anyBuyCond[1]
 
-buySig  = false
-exitSig = false
-float exitPx = na
-
-// 1) First bar of the week: raise the stop from last Friday's values; buy rule 1 at the open.
-if newWeek and not na(s200_1) and not na(s50_1)
-    if inPos
-        float cand = (kind == 1 or c1 > s200_1) ? tierStop(c1, s50_1, s200_1, buf_1) : e21_1 * (1 - buf_1)
-        if cand > stopLvl
-            stopLvl := cand
-    if not inPos and c1 > s200_1
-        float s = tierStop(c1, s50_1, s200_1, buf_1)
-        if s < c1 and open > s
+trendSim(bool withX2) =>
+    var bool  inPos    = false
+    var float stopLvl  = na
+    var int   kind     = 0      // 1 = bought above SMA200, 2 = bought below SMA200 (EMA turn)
+    var float entryPx  = na
+    var int   entryBar = na
+    var int   exitBar  = na
+    var float cash     = 1.0
+    var float shares   = 0.0
+    bool  buySig    = false
+    bool  exitSig   = false
+    bool  earlyExit = false
+    float exitPx    = na
+    // 1) First bar of the week: raise the stop from last Friday's values; buy rule 1 at the open.
+    if newWeek and not na(wk200) and not na(wk50)
+        if inPos
+            float cand = (kind == 1 or wkC > wk200) ? tierStop(wkC, wk50, wk200, wkBuf) : wkE21 * (1 - wkBuf)
+            if cand > stopLvl
+                stopLvl := cand
+        if not inPos and wkC > wk200
+            float s = tierStop(wkC, wk50, wk200, wkBuf)
+            if s < wkC and open > s
+                inPos    := true
+                stopLvl  := s
+                kind     := 1
+                entryPx  := open
+                entryBar := bar_index
+                buySig   := true
+                shares   := cash * (1 - SIM_COST) / open
+                cash     := 0.0
+    // 2) Stop-loss during the day (at the open if the price gaps below it).
+    if inPos and low <= stopLvl
+        exitPx  := bar_index == entryBar ? stopLvl : math.min(open, stopLvl)
+        exitSig := true
+        inPos   := false
+        exitBar := bar_index
+        cash    := shares * exitPx * (1 - SIM_COST)
+        shares  := 0.0
+    // 2b) Early exit on an SMA50 rejection (two daily closes below the SMA50).
+    if withX2 and inPos and s200ok_1 and (bar_index - 1) >= entryBar and rejectYesterday and close < sma50
+        exitPx    := close
+        exitSig   := true
+        earlyExit := true
+        inPos     := false
+        exitBar   := bar_index
+        cash      := shares * exitPx * (1 - SIM_COST)
+        shares    := 0.0
+    // 3) Buy rule 2 below the SMA200: EMA turn confirmed on two Fridays (Steady) or two days (Agile), at the close.
+    bool confirmed = withX2 ? prevDayCond : (isFri and prevFriCond)
+    if confirmed and ready and not inPos and (na(exitBar) or exitBar != bar_index) and emaTurn
+        float s2 = ema21 * (1 - buf)
+        if s2 < close
             inPos    := true
-            stopLvl  := s
-            kind     := 1
-            entryPx  := open
+            stopLvl  := s2
+            kind     := 2
+            entryPx  := close
             entryBar := bar_index
             buySig   := true
+            shares   := cash * (1 - SIM_COST) / close
+            cash     := 0.0
+    [inPos, stopLvl, kind, entryPx, buySig, exitSig, earlyExit, exitPx, cash + shares * close]
 
-// 2) Stop-loss during the day (at the open if the price gaps below it).
-if inPos and low <= stopLvl
-    exitPx  := bar_index == entryBar ? stopLvl : math.min(open, stopLvl)
-    exitSig := true
-    inPos   := false
-    exitBar := bar_index
+[inA, stopA, kindA, entA, buyA, exitA, earlyA, exPxA, eqA] = trendSim(false)
+[inB, stopB, kindB, entB, buyB, exitB, earlyB, exPxB, eqB] = trendSim(true)
 
-// 2b) Optional early exit on an SMA50 rejection (two daily closes).
-rejectYesterday = close[1] < sma50[1] and close[1] > sma200[1] * 1.10 and high[1] >= sma50[1] * 0.98
-bool earlyExit = false
-if useX2 and inPos and not na(sma200[1]) and (bar_index - 1) >= entryBar and rejectYesterday and close < sma50
-    exitPx    := close
-    exitSig   := true
-    earlyExit := true
-    inPos     := false
-    exitBar   := bar_index
-
-// 3) Friday close: buy rule 2 (EMA turn confirmed on two Fridays).
-if isFri and ready and not inPos and (na(exitBar) or exitBar != bar_index) and emaTurn and prevFriCond
-    float s2 = ema21 * (1 - buf)
-    if s2 < close
-        inPos    := true
-        stopLvl  := s2
-        kind     := 2
-        entryPx  := close
-        entryBar := bar_index
-        buySig   := true
+// The active trend variant drives the chart and table.
+inPos     = useX2 ? inB : inA
+stopLvl   = useX2 ? stopB : stopA
+kind      = useX2 ? kindB : kindA
+entryPx   = useX2 ? entB : entA
+buySig    = useX2 ? buyB : buyA
+exitSig   = useX2 ? exitB : exitA
+earlyExit = useX2 ? earlyB : earlyA
+exitPx    = useX2 ? exPxB : exPxA
 
 // 4) Remember this Friday's condition for next Friday.
 if isFri
     friCondLast := anyBuyCond
+    friSeen := true
+    wkC   := close
+    wk50  := sma50
+    wk200 := sma200
+    wkE21 := ema21
+    wkBuf := buf
 
 showStop = inPos or exitSig
 
 // Early-exit warning: today was day 1 of an SMA50 rejection while holding.
 rejectToday = useX2 and inPos and ready and close < sma50 and close > sma200 * 1.10 and high >= sma50 * 0.98
+
+// ---- Optional mean-reversion rule (own simulated position, next-open execution) ---------
+pctTxt(x) =>
+    (x >= 0 ? "+" : "") + str.tostring(x, "0.0") + "%"
+
+mrRsi   = ta.rsi(close, mrRsiLen)
+mrBasis = ta.sma(close, mrBbLen)
+mrDev   = ta.stdev(close, mrBbLen, false)
+mrUpper = mrBasis + mrBbMult * mrDev
+mrLower = mrBasis - mrBbMult * mrDev
+
+var bool  mrIn      = false
+var float mrEntryPx = na
+var bool  mrPendBuy = false
+var bool  mrPendSel = false
+var float mCash     = 1.0
+var float mShares   = 0.0
+bool mrBought = false
+bool mrSold   = false
+bool mrStopped = false
+float mrExitPx = na
+bool mrBuyNext = false
+bool mrSelNext = false
+// Execute yesterday's close signal at today's open.
+if mrPendSel and mrIn
+    mrIn     := false
+    mrExitPx := open
+    mrSold   := true
+    mCash    := mShares * open * (1 - SIM_COST)
+    mShares  := 0.0
+else if mrPendBuy and not mrIn
+    mrIn      := true
+    mrEntryPx := open
+    mrBought  := true
+    mShares   := mCash * (1 - SIM_COST) / open
+    mCash     := 0.0
+mrPendBuy := false
+mrPendSel := false
+// Fixed stop below the entry, active from the day after the buy (intraday; gap below -> the open).
+float mrStopLvl = mrIn and mrStopPct > 0 ? mrEntryPx * (1 - mrStopPct) : na
+if mrIn and not mrBought and not na(mrStopLvl) and low <= mrStopLvl
+    mrIn      := false
+    mrExitPx  := math.min(open, mrStopLvl)
+    mrSold    := true
+    mrStopped := true
+    mCash     := mShares * mrExitPx * (1 - SIM_COST)
+    mShares   := 0.0
+// Today's close decides tomorrow's open.
+if not na(mrRsi) and not na(mrDev)
+    if mrIn and (mrRsi > mrSelLvl or close > mrUpper)
+        mrPendSel := true
+        mrSelNext := true
+    else if not mrIn and (mrRsi < mrBuyLvl or close < mrLower)
+        mrPendBuy := true
+        mrBuyNext := true
+
+// ---- Last 12 months / 3 years: simulated accounts vs buy-and-hold -----------------------
+mEquity = mCash + mShares * close
+// Daily sampling: at the first bar of each new trading day the PREVIOUS bar (the completed day's last
+// bar) is stored, so the history is the same on daily and intraday charts (1200 days at most; on a daily
+// chart every previous bar is stored). The current bar is added as the newest point on the last bar.
+// Samples are stamped with the day's session-open time (dOpen) so daily and intraday charts pick the same start day.
+dOpen = time("D")
+PERF_MAX = 1200
+var array<int>   smpT = array.new<int>()
+var array<float> smpA = array.new<float>()
+var array<float> smpB = array.new<float>()
+var array<float> smpM = array.new<float>()
+var array<float> smpC = array.new<float>()
+if timeframe.change("D") and bar_index > 0
+    array.push(smpT, dOpen[1])
+    array.push(smpA, eqA[1])
+    array.push(smpB, eqB[1])
+    array.push(smpM, mEquity[1])
+    array.push(smpC, close[1])
+    if array.size(smpT) > PERF_MAX
+        array.shift(smpT)
+        array.shift(smpA)
+        array.shift(smpB)
+        array.shift(smpM)
+        array.shift(smpC)
+
+// Return and largest drop from a running peak (%) of samples s..newest plus the current value cur.
+perfCalc(array<float> a, float cur, int s) =>
+    float v0 = array.get(a, s)
+    float pk = na
+    float dd = 0.0
+    for j = s to array.size(a) - 1
+        float v = array.get(a, j)
+        pk := na(pk) ? v : math.max(pk, v)
+        dd := math.min(dd, (v / pk - 1) * 100)
+    pk := math.max(pk, cur)
+    dd := math.min(dd, (cur / pk - 1) * 100)
+    [(cur / v0 - 1) * 100, dd]
+
+// Index: window (0 = 12 months, 1 = 3 years) x 8 + series (0 Steady, 1 Agile, 2 Snapback, 3 buy & hold) x 2
+// + 0 for the return, 1 for the drop. Computed on the last bar from the daily samples.
+var float[] perf = array.new_float(16, na)
+if barstate.islast
+    int nS = array.size(smpT)
+    // Newest sample at or before 1 / 3 years ago (na if the chart starts later).
+    int yrIdx = na
+    int y3Idx = na
+    if nS > 0
+        int yearAgo  = dOpen - 365 * 86400000
+        int year3Ago = dOpen - 3 * 365 * 86400000
+        for i = nS - 1 to 0
+            if na(yrIdx) and array.get(smpT, i) <= yearAgo
+                yrIdx := i
+            if array.get(smpT, i) <= year3Ago
+                y3Idx := i
+                break
+    for w = 0 to 1
+        int n = w == 0 ? yrIdx : y3Idx
+        if not na(n)
+            for k = 0 to 3
+                array<float> src = smpA
+                float cur = eqA
+                if k == 1
+                    src := smpB
+                    cur := eqB
+                else if k == 2
+                    src := smpM
+                    cur := mEquity
+                else if k == 3
+                    src := smpC
+                    cur := close
+                [rt, dn] = perfCalc(src, cur, n)
+                array.set(perf, w * 8 + k * 2, rt)
+                array.set(perf, w * 8 + k * 2 + 1, dn)
+
+// ---- Volume info (display only: nothing here feeds the strategies above) -----------------
+volOk = not na(volume) and ta.sma(volume, 50) > 0
+fmtX(x) => na(x) ? "—" : str.tostring(x, "0.0") + "x"
+
+// Weekly RVOL. newWeek is evaluated first: the new week's first bar starts a new total that includes its volume.
+var float wkVol = 0.0
+var array<float> wkTotals = array.new<float>()
+if newWeek
+    if wkVol > 0
+        array.push(wkTotals, wkVol)
+        if array.size(wkTotals) > rvolWeeks + 1
+            array.shift(wkTotals)
+    wkVol := 0.0
+wkVol += nz(volume)
+
+int   nWk        = array.size(wkTotals)
+float rvolLastWk = na
+float rvolThisWk = na
+if nWk >= rvolWeeks
+    float sumRecent = 0.0
+    for i = nWk - rvolWeeks to nWk - 1
+        sumRecent += array.get(wkTotals, i)
+    float avgRecent = sumRecent / rvolWeeks
+    if avgRecent > 0
+        rvolThisWk := wkVol / avgRecent
+if nWk >= rvolWeeks + 1
+    float sumPrior = 0.0
+    for i = nWk - 1 - rvolWeeks to nWk - 2
+        sumPrior += array.get(wkTotals, i)
+    float avgPrior = sumPrior / rvolWeeks
+    if avgPrior > 0
+        rvolLastWk := array.get(wkTotals, nWk - 1) / avgPrior
+
+// Daily RVOL: today's volume versus its 50-day average (Agile and Snapback buys happen on a daily decision).
+float rvolDay = volume / ta.sma(volume, 50)
+
+// Volume value for the BUY label: Monday-open buys use last week's RVOL, Steady Friday-close buys the running
+// week, Agile daily buys the buy day's daily RVOL.
+float rvolBuy     = kind == 1 ? rvolLastWk : useX2 ? rvolDay : rvolThisWk
+string rvolBuyTxt = showVol and volOk and not na(rvolBuy) ? "\nRVOL " + (kind != 1 and useX2 ? barWord + " " : "wk ") + str.tostring(rvolBuy, "0.0") + "x" : ""
+// Snapback buys fill at today's open on yesterday's close signal: use yesterday's daily RVOL.
+float rvolMr      = rvolDay[1]
+string rvolMrTxt  = showVol and volOk and not na(rvolMr) ? "\nRVOL " + barWord + " " + str.tostring(rvolMr, "0.0") + "x" : ""
 
 // ---- Plots and labels ------------------------------------------------------------------
 plot(showMAs ? sma50 : na,  "SMA50",  color=color.orange, linewidth=1)
@@ -185,27 +501,69 @@ plot(showEMAs ? ema21 : na, "EMA21",  color=color.new(color.purple, 30), linewid
 candStop  = ready ? (close > sma200 ? tierStop(close, sma50, sma200, buf) : ema21 * (1 - buf)) : na
 stopPlot  = showStop ? stopLvl : candStop
 stopColor = showStop ? color.red : color.new(color.red, 65)
-plot(stopPlot, "Stop", color=stopColor, style=plot.style_linebr, linewidth=2)
+plot(useMR ? na : stopPlot, "Stop", color=stopColor, style=plot.style_linebr, linewidth=2)
+plot(useMR and showBB ? mrUpper : na, "Bollinger upper", color=color.new(color.gray, 40), linewidth=1)
+plot(useMR and showBB ? mrLower : na, "Bollinger lower", color=color.new(color.gray, 40), linewidth=1)
+plot(useMR and mrIn and mrStopPct > 0 ? mrEntryPx * (1 - mrStopPct) : na, "MR stop", color=color.red, style=plot.style_linebr, linewidth=2)
 
-if buySig
-    label.new(bar_index, low, "BUY\n" + str.tostring(entryPx, format.mintick) + (kind == 1 ? "\nabove SMA200 (open)" : "\nEMA turn, 2nd Friday (close)"),
+if buySig and not useMR
+    label.new(bar_index, low, "BUY\n" + str.tostring(entryPx, format.mintick) + (kind == 1 ? "\nabove SMA200 (open)" : useX2 ? "\nEMA turn, 2nd " + barWord + " (close)" : "\nEMA turn, 2nd Friday (close)") + rvolBuyTxt,
               style=label.style_label_up, color=color.green, textcolor=color.white, size=size.small)
-if exitSig
+if exitSig and not useMR
     label.new(bar_index, high, (earlyExit ? "EARLY EXIT\n" : "STOP\n") + str.tostring(exitPx, format.mintick),
               style=label.style_label_down, color=earlyExit ? color.maroon : color.red, textcolor=color.white, size=size.small)
-if rejectToday
-    label.new(bar_index, high, "SMA50 reject: day 1", style=label.style_label_down, color=color.new(color.orange, 20),
+if mrBought and useMR
+    label.new(bar_index, low, "MR BUY\n" + str.tostring(mrEntryPx, format.mintick) + rvolMrTxt, style=label.style_label_up,
+              color=color.blue, textcolor=color.white, size=size.tiny)
+if mrSold and useMR
+    label.new(bar_index, high, (mrStopped ? "MR STOP\n" : "MR SELL\n") + str.tostring(mrExitPx, format.mintick) + "\n" + pctTxt((mrExitPx / mrEntryPx - 1) * 100),
+              style=label.style_label_down, color=mrStopped ? color.red : color.navy, textcolor=color.white, size=size.tiny)
+if rejectToday and not useMR
+    label.new(bar_index, high, "SMA50 reject: " + barWord + " 1", style=label.style_label_down, color=color.new(color.orange, 20),
               textcolor=color.white, size=size.tiny)
 
-alertcondition(buySig,      "Buy signal",            "Weekly Trend Rule: BUY")
-alertcondition(exitSig,     "Sell (stop or early)",  "Weekly Trend Rule: SELL (stop hit or early exit)")
-alertcondition(earlyExit,   "Early exit",            "Weekly Trend Rule: SMA50 rejection confirmed - sell at the close")
-alertcondition(rejectToday, "Early exit: day 1",     "Weekly Trend Rule: SMA50 rejection day 1 - sell at tomorrow's close if it closes below the SMA50 again")
+alertcondition(buySig and not useMR,      "Buy signal",            "Weekly Trend Rule: BUY")
+alertcondition(exitSig and not useMR,     "Sell (stop or early)",  "Weekly Trend Rule: SELL (stop hit or early exit)")
+alertcondition(earlyExit and not useMR,   "Early exit",            "Weekly Trend Rule: SMA50 rejection confirmed - sell at the close")
+alertcondition(mrBuyNext and useMR,       "Mean reversion: buy",   "Weekly Trend Rule (mean reversion): BUY at the next open")
+alertcondition(mrSelNext and useMR,       "Mean reversion: sell",  "Weekly Trend Rule (mean reversion): SELL at the next open")
+alertcondition(mrStopped and useMR,       "Mean reversion: stop",  "Weekly Trend Rule (mean reversion): STOP hit")
+alertcondition(rejectToday and not useMR, "Early exit: day 1",     "Weekly Trend Rule: SMA50 rejection day 1 - sell at tomorrow's close if it closes below the SMA50 again")
 
 // ---- Info table ----------------------------------------------------------------------
-tblRows = tblMode == "Full" ? 8 : 3
-var table tbl = table.new(tblPos, 2, tblRows, bgcolor=color.new(color.black, 80), border_width=1)
+// Three columns: the upper rows use column 0 for the label and columns 1-2 (merged) for the value;
+// the performance block at the bottom is a small grid (strategy | 12 months | 3 years).
+tblRows = tblMode == "Full" ? 14 : 9
+var table tbl = table.new(tblPos, 3, tblRows, bgcolor=color.new(color.black, 80), border_width=1)
+
+// One label/value row (value spans columns 1-2).
+infoRow(int r, string lbl, string val, color vc) =>
+    table.cell(tbl, 0, r, lbl, text_color=color.white, text_size=tblSize)
+    table.cell(tbl, 1, r, val, text_color=vc, text_size=tblSize)
+    table.merge_cells(tbl, 1, r, 2, r)
+
+// Performance grid starting at row r0: header + one row per strategy (active one first, marked) + buy & hold.
+perfCell(int c, int r, int w, int k, color bg) =>
+    float ret = array.get(perf, w * 8 + k * 2)
+    float dd  = array.get(perf, w * 8 + k * 2 + 1)
+    string t  = na(ret) ? (w == 1 ? "— (load ~4 yrs)" : "—") : pctTxt(ret) + "  ↓" + str.tostring(math.abs(dd), "0.0") + "%"
+    table.cell(tbl, c, r, t, text_color=na(ret) ? color.gray : ret >= 0 ? color.green : color.red, text_size=tblSize, bgcolor=bg)
+
+perfBlock(int r0, int act) =>
+    table.cell(tbl, 0, r0, "Simulated: return  ↓max drop", text_color=color.gray, text_size=tblSize)
+    table.cell(tbl, 1, r0, "12 months", text_color=color.gray, text_size=tblSize)
+    table.cell(tbl, 2, r0, "3 years", text_color=color.gray, text_size=tblSize)
+    for j = 0 to 3
+        // Row order: active strategy, the other two, buy & hold.
+        int k = j == 0 ? act : j == 3 ? 3 : (j == 1 ? (act == 0 ? 1 : 0) : (act == 2 ? 1 : 2))
+        string nm = k == 0 ? "Steady" : k == 1 ? "Agile" : k == 2 ? "Snapback" : "Buy & hold"
+        color bg = k == act ? color.new(color.white, 85) : na
+        table.cell(tbl, 0, r0 + 1 + j, (k == act ? "▶ " : "") + nm, text_color=k == act ? color.white : color.silver, text_size=tblSize, bgcolor=bg)
+        perfCell(1, r0 + 1 + j, 0, k, bg)
+        perfCell(2, r0 + 1 + j, 1, k, bg)
+
 if tblMode != "Off" and barstate.islast
+    table.clear(tbl, 0, 0, 2, tblRows - 1)
     // On a Friday the "previous Friday" is prevFriCond; on other days the last Friday is friCondLast.
     bool lastFri = isFri ? prevFriCond : friCondLast
     string sig = "WAIT"
@@ -217,52 +575,96 @@ if tblMode != "Off" and barstate.islast
     else if ready and close > sma200
         sig := "BUY at Monday open"
         liveStop := tierStop(close, sma50, sma200, buf)
-    else if ready and emaTurn and lastFri
-        sig := "BUY at Friday close (2nd week)"
+    else if ready and emaTurn and (useX2 ? prevDayCond : lastFri)
+        sig := useX2 ? "BUY at " + thisClose + " (2nd " + barWord + ")" : "BUY at Friday close (2nd week)"
         liveStop := ema21 * (1 - buf)
     else if ready and emaTurn
-        sig := "Watch: buy if next Friday confirms"
+        sig := useX2 ? "Watch: buy if " + nextClose + " confirms" : "Watch: buy if next Friday confirms"
         liveStop := ema21 * (1 - buf)
     sigColor = str.startswith(sig, "BUY") ? color.green : sig == "WAIT" ? color.gray : color.orange
 
-    // Stop for YOUR position, from the current close. Raise your order to it only if it is higher.
-    bufTxt = str.tostring(buf * 100, "#.#")
+    // Stop for YOUR position. The rule raises stops once a week, so Monday-Thursday this shows the level from
+    // the last week's final close (as the backtest does); on Friday it shows the level if Friday closes here.
+    // Raise your order to it only if it is higher.
+    float oC   = isFri ? close  : wkC
+    float o50  = isFri ? sma50  : wk50
+    float o200 = isFri ? sma200 : wk200
+    float oE21 = isFri ? ema21  : wkE21
+    float oBuf = isFri ? buf    : wkBuf
+    bufTxt = str.tostring(oBuf * 100, "#.#")
+    string whenTxt = isFri ? "" : " (last Friday's close)"
     string ownTxt = "—"
-    if ready and close > sma50 and sma50 > sma200
-        ownTxt := str.tostring(sma50 * (1 - buf), format.mintick) + " (SMA50 − " + bufTxt + "%), raise only"
-    else if ready and close > sma200
-        ownTxt := str.tostring(sma200 * (1 - buf), format.mintick) + " (SMA200 − " + bufTxt + "%), raise only"
-    else if ready
-        float emaStop = ema21 * (1 - buf)
-        ownTxt := emaStop < close ? "Bought below SMA200: " + str.tostring(emaStop, format.mintick) + " · otherwise SELL" : "SELL (stop is above the price)"
-    string exitTxt = not useX2 ? "off" : rejectToday ? "Day 1 - sell at tomorrow's close if below SMA50" : "—"
-    string hdr = timeframe.isdaily ? "Weekly Trend Rule" : "Use a DAILY chart!"
+    if ready and not na(o200) and oC > o50 and o50 > o200
+        ownTxt := str.tostring(o50 * (1 - oBuf), format.mintick) + " (SMA50 − " + bufTxt + "%)" + whenTxt + ", raise only"
+    else if ready and not na(o200) and oC > o200
+        ownTxt := str.tostring(o200 * (1 - oBuf), format.mintick) + " (SMA200 − " + bufTxt + "%)" + whenTxt + ", raise only"
+    else if ready and not na(o200)
+        float emaStop = oE21 * (1 - oBuf)
+        ownTxt := emaStop < oC ? "Bought below SMA200: " + str.tostring(emaStop, format.mintick) + whenTxt + " · otherwise SELL" : "SELL (stop is above the price)"
+    string exitTxt = not useX2 ? "off" : rejectToday ? barCap + " 1 - sell at " + nextClose + " if below SMA50" : "—"
+    // Mean-reversion texts.
+    string mrSig = mrSelNext ? "SELL at next open" : mrBuyNext ? "BUY at next open" :
+                   mrIn ? "IN POSITION since " + str.tostring(mrEntryPx, format.mintick) + " (" + pctTxt((close / mrEntryPx - 1) * 100) + ")" : "WAIT"
+    color mrSigColor = mrSelNext ? color.red : mrBuyNext ? color.green : mrIn ? color.orange : color.gray
+    string rsiTxt = str.tostring(mrRsi, "0.0") + " (buy < " + str.tostring(mrBuyLvl) + ", sell > " + str.tostring(mrSelLvl) + ")"
+    string bbTxt  = str.tostring(mrLower, format.mintick) + " / " + str.tostring(mrBasis, format.mintick) + " / " + str.tostring(mrUpper, format.mintick)
+    string mrStopTxt = mrStopPct <= 0 ? "none - sells on RSI > " + str.tostring(mrSelLvl) + " or upper band" :
+                       mrIn ? str.tostring(mrEntryPx * (1 - mrStopPct), format.mintick) + " (entry − " + str.tostring(mrStopPct * 100, "#.#") + "%)" :
+                       "entry − " + str.tostring(mrStopPct * 100, "#.#") + "% (set after the buy)"
 
-    if tblMode == "Compact"
-        table.cell(tbl, 0, 0, hdr, text_color=color.white, text_size=tblSize)
-        table.cell(tbl, 1, 0, sig, text_color=sigColor, text_size=tblSize)
-        table.cell(tbl, 0, 1, "Your stop", text_color=color.white, text_size=tblSize)
-        table.cell(tbl, 1, 1, ownTxt, text_color=color.yellow, text_size=tblSize)
+    string stratName = useMR ? N_SNAP : useX2 ? N_AGILE : N_STEADY
+    string hdr = not (timeframe.isdaily or timeframe.isintraday) ? "Use a daily or intraday chart!" : timeframe.isintraday ? stratName + " · " + tfTxt + " bars" : stratName
+
+    int actK = useMR ? 2 : useX2 ? 1 : 0
+
+    // Volume texts and colors (display only).
+    string noVolTxt = "no volume data"
+
+    if useMR and tblMode == "Compact"
+        infoRow(0, hdr, mrSig, mrSigColor)
+        infoRow(1, "RSI(" + str.tostring(mrRsiLen) + ")", rsiTxt, color.aqua)
+        infoRow(2, "Stop", mrStopTxt, color.yellow)
+        int pr = 3
+        if showVol
+            infoRow(pr, "RVOL (last wk / this wk)", volOk ? fmtX(rvolLastWk) + " / " + fmtX(rvolThisWk) : noVolTxt, volOk ? color.white : color.gray)
+            pr += 1
+        perfBlock(pr, actK)
+    else if useMR
+        infoRow(0, hdr, "Price " + str.tostring(close, format.mintick), color.white)
+        infoRow(1, "RSI(" + str.tostring(mrRsiLen) + ")", rsiTxt, color.aqua)
+        infoRow(2, "Bollinger lower / mid / upper", bbTxt, color.white)
+        infoRow(3, "Signal (" + thisClose + ")", mrSig, mrSigColor)
+        infoRow(4, "Stop", mrStopTxt, color.yellow)
+        infoRow(5, "Steady Trend (reference)", sig, sigColor)
+        int pr = 6
+        if showVol
+            infoRow(pr, "RVOL (last wk / this wk)", volOk ? fmtX(rvolLastWk) + " / " + fmtX(rvolThisWk) : noVolTxt, volOk ? color.white : color.gray)
+            pr += 1
+        perfBlock(pr, actK)
+    else if tblMode == "Compact"
+        infoRow(0, hdr, sig, sigColor)
+        infoRow(1, "Your stop", ownTxt, color.yellow)
+        int pr = 2
         if useX2
-            table.cell(tbl, 0, 2, "Early exit", text_color=color.white, text_size=tblSize)
-            table.cell(tbl, 1, 2, exitTxt, text_color=rejectToday ? color.orange : color.white, text_size=tblSize)
+            infoRow(2, "Early exit", exitTxt, rejectToday ? color.orange : color.white)
+            pr := 3
+        if showVol
+            infoRow(pr, "RVOL (last wk / this wk)", volOk ? fmtX(rvolLastWk) + " / " + fmtX(rvolThisWk) : noVolTxt, volOk ? color.white : color.gray)
+            pr += 1
+        perfBlock(pr, actK)
     else
-        table.cell(tbl, 0, 0, hdr, text_color=color.white, text_size=tblSize)
-        table.cell(tbl, 1, 0, "Price " + str.tostring(close, format.mintick), text_color=color.white, text_size=tblSize)
-        table.cell(tbl, 0, 1, "SMA50 / SMA200", text_color=color.white, text_size=tblSize)
-        table.cell(tbl, 1, 1, str.tostring(sma50, format.mintick) + " / " + str.tostring(sma200, format.mintick) + (close > sma200 ? " (price above)" : " (price below)"),
-                   text_color=close > sma200 ? color.green : color.red, text_size=tblSize)
-        table.cell(tbl, 0, 2, "EMA8 / EMA21", text_color=color.white, text_size=tblSize)
-        table.cell(tbl, 1, 2, str.tostring(ema8, format.mintick) + " / " + str.tostring(ema21, format.mintick) + (lastFri ? " (last Friday: buy condition ✓)" : " (last Friday: no buy condition)"),
-                   text_color=ema8 > ema21 ? color.green : color.red, text_size=tblSize)
-        table.cell(tbl, 0, 3, "Signal if Friday closes here", text_color=color.white, text_size=tblSize)
-        table.cell(tbl, 1, 3, sig, text_color=sigColor, text_size=tblSize)
-        table.cell(tbl, 0, 4, inPos ? "Simulated stop next week" : "Stop if bought now", text_color=color.white, text_size=tblSize)
-        table.cell(tbl, 1, 4, na(liveStop) ? "—" : str.tostring(liveStop, format.mintick) + " (" + str.tostring((liveStop / close - 1) * 100, "#.0") + "%)",
-                   text_color=color.red, text_size=tblSize)
-        table.cell(tbl, 0, 5, "Simulated stop now", text_color=color.white, text_size=tblSize)
-        table.cell(tbl, 1, 5, inPos ? str.tostring(stopLvl, format.mintick) : "—", text_color=color.white, text_size=tblSize)
-        table.cell(tbl, 0, 6, "Your stop", text_color=color.white, text_size=tblSize)
-        table.cell(tbl, 1, 6, ownTxt, text_color=color.yellow, text_size=tblSize)
-        table.cell(tbl, 0, 7, "Early exit", text_color=color.white, text_size=tblSize)
-        table.cell(tbl, 1, 7, exitTxt, text_color=rejectToday ? color.orange : color.white, text_size=tblSize)
+        infoRow(0, hdr, "Price " + str.tostring(close, format.mintick), color.white)
+        infoRow(1, "SMA50 / SMA200", str.tostring(sma50, format.mintick) + " / " + str.tostring(sma200, format.mintick) + (close > sma200 ? " (price above)" : " (price below)"),
+                close > sma200 ? color.green : color.red)
+        infoRow(2, "EMA8 / EMA21", str.tostring(ema8, format.mintick) + " / " + str.tostring(ema21, format.mintick) + (useX2 ? (prevDayCond ? " (" + prevWord + ": buy condition ✓)" : " (" + prevWord + ": no buy condition)") : lastFri ? " (last Friday: buy condition ✓)" : " (last Friday: no buy condition)"),
+                ema8 > ema21 ? color.green : color.red)
+        infoRow(3, useX2 ? "Signal if " + thisBar + " closes here" : "Signal if Friday closes here", sig, sigColor)
+        infoRow(4, inPos ? "Simulated stop next week" : "Stop if bought now", na(liveStop) ? "—" : str.tostring(liveStop, format.mintick) + " (" + str.tostring((liveStop / close - 1) * 100, "#.0") + "%)", color.red)
+        infoRow(5, "Simulated stop now", inPos ? str.tostring(stopLvl, format.mintick) : "—", color.white)
+        infoRow(6, "Your stop", ownTxt, color.yellow)
+        infoRow(7, "Early exit", exitTxt, rejectToday ? color.orange : color.white)
+        int pr = 8
+        if showVol
+            infoRow(pr, "RVOL (last wk / this wk)", volOk ? fmtX(rvolLastWk) + " / " + fmtX(rvolThisWk) : noVolTxt, volOk ? color.white : color.gray)
+            pr += 1
+        perfBlock(pr, actK)

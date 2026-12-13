@@ -1,0 +1,2108 @@
+{
+ "meta": {
+  "spec": "research/weekly_trend/VOLUME_STUDY.md",
+  "data_end": "2026-12-03",
+  "universe_symbols": 933,
+  "tickers_with_data": 654,
+  "dropped_count": 279,
+  "dropped": {
+   "AABA": "Could not obtain price history for 'AABA' from any price source. yfinance: yfinance returned no data for AABA. | yahoo-c",
+   "ABC": "Could not obtain price history for 'ABC' from any price source. yfinance: yfinance returned no data for ABC. | yahoo-cha",
+   "ABKFQ": "Could not obtain price history for 'ABKFQ' from any price source. yfinance: yfinance returned no data for ABKFQ. | yahoo",
+   "ABMD": "Could not obtain price history for 'ABMD' from any price source. yfinance: yfinance returned no data for ABMD. | yahoo-c",
+   "ACAS": "Could not obtain price history for 'ACAS' from any price source. yfinance: yfinance returned no data for ACAS. | yahoo-c",
+   "ACS": "Could not obtain price history for 'ACS' from any price source. yfinance: yfinance returned no data for ACS. | yahoo-cha",
+   "ADS": "Could not obtain price history for 'ADS' from any price source. yfinance: yfinance returned no data for ADS. | yahoo-cha",
+   "AET": "Could not obtain price history for 'AET' from any price source. yfinance: yfinance returned no data for AET. | yahoo-cha",
+   "AGN": "Could not obtain price history for 'AGN' from any price source. yfinance: yfinance returned no data for AGN. | yahoo-cha",
+   "AKS": "Could not obtain price history for 'AKS' from any price source. yfinance: yfinance returned no data for AKS. | yahoo-cha",
+   "ALTR": "Could not obtain price history for 'ALTR' from any price source. yfinance: yfinance returned no data for ALTR. | yahoo-c",
+   "ALXN": "Could not obtain price history for 'ALXN' from any price source. yfinance: yfinance returned no data for ALXN. | yahoo-c",
+   "ANDV": "Could not obtain price history for 'ANDV' from any price source. yfinance: yfinance returned no data for ANDV. | yahoo-c",
+   "ANRZQ": "Could not obtain price history for 'ANRZQ' from any price source. yfinance: yfinance returned no data for ANRZQ. | yahoo",
+   "ANSS": "Could not obtain price history for 'ANSS' from any price source. yfinance: yfinance returned too little data for ANSS (8",
+   "ANTM": "Could not obtain price history for 'ANTM' from any price source. yfinance: yfinance returned no data for ANTM. | yahoo-c",
+   "APC": "too little history / no volume",
+   "APCC": "Could not obtain price history for 'APCC' from any price source. yfinance: yfinance returned no data for APCC. | yahoo-c",
+   "APOL": "Could not obtain price history for 'APOL' from any price source. yfinance: yfinance returned no data for APOL. | yahoo-c",
+   "ARG": "Could not obtain price history for 'ARG' from any price source. yfinance: yfinance returned no data for ARG. | yahoo-cha",
+   "ARNC": "Could not obtain price history for 'ARNC' from any price source. yfinance: yfinance returned no data for ARNC. | yahoo-c",
+   "ASN": "Could not obtain price history for 'ASN' from any price source. yfinance: yfinance returned no data for ASN. | yahoo-cha",
+   "AT": "too little history / no volume",
+   "ATGE": "Could not obtain price history for 'ATGE' from any price source. yfinance: yfinance returned no data for ATGE. | yahoo-c",
+   "ATVI": "Could not obtain price history for 'ATVI' from any price source. yfinance: yfinance returned no data for ATVI. | yahoo-c",
+   "AV": "too little history / no volume",
+   "AVP": "Could not obtain price history for 'AVP' from any price source. yfinance: yfinance returned no data for AVP. | yahoo-cha",
+   "AW": "Could not obtain price history for 'AW' from any price source. yfinance: yfinance returned no data for AW. | yahoo-chart",
+   "AYE": "Could not obtain price history for 'AYE' from any price source. yfinance: yfinance returned no data for AYE. | yahoo-cha",
+   "BBBY": "too little history / no volume",
+   "BCR": "Could not obtain price history for 'BCR' from any price source. yfinance: yfinance returned no data for BCR. | yahoo-cha",
+   "BDK": "Could not obtain price history for 'BDK' from any price source. yfinance: yfinance returned no data for BDK. | yahoo-cha",
+   "BHGE": "Could not obtain price history for 'BHGE' from any price source. yfinance: yfinance returned no data for BHGE. | yahoo-c",
+   "BIG": "Could not obtain price history for 'BIG' from any price source. yfinance: yfinance returned no data for BIG. | yahoo-cha",
+   "BJS": "Could not obtain price history for 'BJS' from any price source. yfinance: yfinance returned no data for BJS. | yahoo-cha",
+   "BK": "Could not obtain price history for 'BK' from any price source. yfinance: yfinance returned no data for BK. | yahoo-chart",
+   "BLL": "Could not obtain price history for 'BLL' from any price source. yfinance: yfinance returned no data for BLL. | yahoo-cha",
+   "BLS": "Could not obtain price history for 'BLS' from any price source. yfinance: yfinance returned no data for BLS. | yahoo-cha",
+   "BMC": "Could not obtain price history for 'BMC' from any price source. yfinance: yfinance returned no data for BMC. | yahoo-cha",
+   "BMET": "Could not obtain price history for 'BMET' from any price source. yfinance: yfinance returned no data for BMET. | yahoo-c",
+   "BMS": "Could not obtain price history for 'BMS' from any price source. yfinance: yfinance returned no data for BMS. | yahoo-cha",
+   "BNI": "Could not obtain price history for 'BNI' from any price source. yfinance: yfinance returned no data for BNI. | yahoo-cha",
+   "BOL": "Could not obtain price history for 'BOL' from any price source. yfinance: yfinance returned no data for BOL. | yahoo-cha",
+   "BRCM": "Could not obtain price history for 'BRCM' from any price source. yfinance: yfinance returned no data for BRCM. | yahoo-c",
+   "BRL": "Could not obtain price history for 'BRL' from any price source. yfinance: yfinance returned no data for BRL. | yahoo-cha",
+   "BSC": "Could not obtain price history for 'BSC' from any price source. yfinance: yfinance returned no data for BSC. | yahoo-cha",
+   "BTUUQ": "Could not obtain price history for 'BTUUQ' from any price source. yfinance: yfinance returned no data for BTUUQ. | yahoo",
+   "BXLT": "Could not obtain price history for 'BXLT' from any price source. yfinance: yfinance returned no data for BXLT. | yahoo-c",
+   "CA": "Could not obtain price history for 'CA' from any price source. yfinance: yfinance returned no data for CA. | yahoo-chart",
+   "CAM": "too little history / no volume",
+   "CBE": "Could not obtain price history for 'CBE' from any price source. yfinance: yfinance returned no data for CBE. | yahoo-cha",
+   "CBH": "Could not obtain price history for 'CBH' from any price source. yfinance: yfinance returned no data for CBH. | yahoo-cha",
+   "CBS": "Could not obtain price history for 'CBS' from any price source. yfinance: yfinance returned no data for CBS. | yahoo-cha",
+   "CBSS": "Could not obtain price history for 'CBSS' from any price source. yfinance: yfinance returned no data for CBSS. | yahoo-c",
+   "CCE": "Could not obtain price history for 'CCE' from any price source. yfinance: yfinance returned no data for CCE. | yahoo-cha",
+   "CCTYQ": "Could not obtain price history for 'CCTYQ' from any price source. yfinance: yfinance returned no data for CCTYQ. | yahoo",
+   "CDAY": "Could not obtain price history for 'CDAY' from any price source. yfinance: yfinance returned no data for CDAY. | yahoo-c",
+   "CELG": "Could not obtain price history for 'CELG' from any price source. yfinance: yfinance returned no data for CELG. | yahoo-c",
+   "CEPH": "Could not obtain price history for 'CEPH' from any price source. yfinance: yfinance returned no data for CEPH. | yahoo-c",
+   "CERN": "Could not obtain price history for 'CERN' from any price source. yfinance: yfinance returned no data for CERN. | yahoo-c",
+   "CFC": "Could not obtain price history for 'CFC' from any price source. yfinance: yfinance returned no data for CFC. | yahoo-cha",
+   "CFN": "Could not obtain price history for 'CFN' from any price source. yfinance: yfinance returned no data for CFN. | yahoo-cha",
+   "CHK": "Could not obtain price history for 'CHK' from any price source. yfinance: yfinance returned no data for CHK. | yahoo-cha",
+   "CITGQ": "Could not obtain price history for 'CITGQ' from any price source. yfinance: yfinance returned no data for CITGQ. | yahoo",
+   "CMA": "Could not obtain price history for 'CMA' from any price source. yfinance: yfinance returned too little data for CMA (1 r",
+   "CMCSK": "Could not obtain price history for 'CMCSK' from any price source. yfinance: yfinance returned no data for CMCSK. | yahoo",
+   "CMVT": "Could not obtain price history for 'CMVT' from any price source. yfinance: yfinance returned no data for CMVT. | yahoo-c",
+   "CMX": "Could not obtain price history for 'CMX' from any price source. yfinance: yfinance returned no data for CMX. | yahoo-cha",
+   "COG": "Could not obtain price history for 'COG' from any price source. yfinance: yfinance returned no data for COG. | yahoo-cha",
+   "COL": "Could not obtain price history for 'COL' from any price source. yfinance: yfinance returned no data for COL. | yahoo-cha",
+   "COV": "Could not obtain price history for 'COV' from any price source. yfinance: yfinance returned no data for COV. | yahoo-cha",
+   "CPGX": "Could not obtain price history for 'CPGX' from any price source. yfinance: yfinance returned no data for CPGX. | yahoo-c",
+   "CSRA": "too little history / no volume",
+   "CTL": "Could not obtain price history for 'CTL' from any price source. yfinance: yfinance returned no data for CTL. | yahoo-cha",
+   "CTLT": "Could not obtain price history for 'CTLT' from any price source. yfinance: yfinance returned no data for CTLT. | yahoo-c",
+   "CTRA": "Could not obtain price history for 'CTRA' from any price source. yfinance: yfinance returned no data for CTRA. | yahoo-c",
+   "CTX": "Could not obtain price history for 'CTX' from any price source. yfinance: yfinance returned no data for CTX. | yahoo-cha",
+   "CTXS": "Could not obtain price history for 'CTXS' from any price source. yfinance: yfinance returned no data for CTXS. | yahoo-c",
+   "CVC": "Could not obtain price history for 'CVC' from any price source. yfinance: yfinance returned no data for CVC. | yahoo-cha",
+   "CVG": "Could not obtain price history for 'CVG' from any price source. yfinance: yfinance returned no data for CVG. | yahoo-cha",
+   "CVH": "Could not obtain price history for 'CVH' from any price source. yfinance: yfinance returned no data for CVH. | yahoo-cha",
+   "CXO": "Could not obtain price history for 'CXO' from any price source. yfinance: yfinance returned no data for CXO. | yahoo-cha",
+   "DAY": "Could not obtain price history for 'DAY' from any price source. yfinance: yfinance returned no data for DAY. | yahoo-cha",
+   "DDR": "Could not obtain price history for 'DDR' from any price source. yfinance: yfinance returned no data for DDR. | yahoo-cha",
+   "DF": "Could not obtain price history for 'DF' from any price source. yfinance: yfinance returned no data for DF. | yahoo-chart",
+   "DFS": "Could not obtain price history for 'DFS' from any price source. yfinance: yfinance returned no data for DFS. | yahoo-cha",
+   "DISCA": "Could not obtain price history for 'DISCA' from any price source. yfinance: yfinance returned no data for DISCA. | yahoo",
+   "DISCK": "Could not obtain price history for 'DISCK' from any price source. yfinance: yfinance returned no data for DISCK. | yahoo",
+   "DISH": "Could not obtain price history for 'DISH' from any price source. yfinance: yfinance returned no data for DISH. | yahoo-c",
+   "DJ": "Could not obtain price history for 'DJ' from any price source. yfinance: yfinance returned no data for DJ. | yahoo-chart",
+   "DNB": "Could not obtain price history for 'DNB' from any price source. yfinance: yfinance returned no data for DNB. | yahoo-cha",
+   "DNR": "Could not obtain price history for 'DNR' from any price source. yfinance: yfinance returned no data for DNR. | yahoo-cha",
+   "DO": "Could not obtain price history for 'DO' from any price source. yfinance: yfinance returned no data for DO. | yahoo-chart",
+   "DRE": "Could not obtain price history for 'DRE' from any price source. yfinance: yfinance returned no data for DRE. | yahoo-cha",
+   "DTV": "Could not obtain price history for 'DTV' from any price source. yfinance: yfinance returned no data for DTV. | yahoo-cha",
+   "DWDP": "Could not obtain price history for 'DWDP' from any price source. yfinance: yfinance returned no data for DWDP. | yahoo-c",
+   "EDS": "Could not obtain price history for 'EDS' from any price source. yfinance: yfinance returned no data for EDS. | yahoo-cha",
+   "EKDKQ": "Could not obtain price history for 'EKDKQ' from any price source. yfinance: yfinance returned no data for EKDKQ. | yahoo",
+   "ENDP": "Could not obtain price history for 'ENDP' from any price source. yfinance: yfinance returned no data for ENDP. | yahoo-c",
+   "EOP": "Could not obtain price history for 'EOP' from any price source. yfinance: yfinance returned no data for EOP. | yahoo-cha",
+   "ESRX": "Could not obtain price history for 'ESRX' from any price source. yfinance: yfinance returned no data for ESRX. | yahoo-c",
+   "ESV": "Could not obtain price history for 'ESV' from any price source. yfinance: yfinance returned no data for ESV. | yahoo-cha",
+   "ETFC": "Could not obtain price history for 'ETFC' from any price source. yfinance: yfinance returned no data for ETFC. | yahoo-c",
+   "EVHC": "Could not obtain price history for 'EVHC' from any price source. yfinance: yfinance returned no data for EVHC. | yahoo-c",
+   "FBHS": "Could not obtain price history for 'FBHS' from any price source. yfinance: yfinance returned no data for FBHS. | yahoo-c",
+   "FDC": "Could not obtain price history for 'FDC' from any price source. yfinance: yfinance returned no data for FDC. | yahoo-cha",
+   "FDO": "Could not obtain price history for 'FDO' from any price source. yfinance: yfinance returned no data for FDO. | yahoo-cha",
+   "FDXF": "too little history / no volume",
+   "FI": "Could not obtain price history for 'FI' from any price source. yfinance: yfinance returned no data for FI. | yahoo-chart",
+   "FII": "Could not obtain price history for 'FII' from any price source. yfinance: yfinance returned too little data for FII (2 r",
+   "FL": "Could not obtain price history for 'FL' from any price source. yfinance: yfinance returned no data for FL. | yahoo-chart",
+   "FLIR": "Could not obtain price history for 'FLIR' from any price source. yfinance: yfinance returned no data for FLIR. | yahoo-c",
+   "FLT": "Could not obtain price history for 'FLT' from any price source. yfinance: yfinance returned no data for FLT. | yahoo-cha",
+   "FRC": "Could not obtain price history for 'FRC' from any price source. yfinance: yfinance returned no data for FRC. | yahoo-cha",
+   "FRX": "Could not obtain price history for 'FRX' from any price source. yfinance: yfinance returned no data for FRX. | yahoo-cha",
+   "FTR": "Could not obtain price history for 'FTR' from any price source. yfinance: yfinance returned no data for FTR. | yahoo-cha",
+   "GAS": "Could not obtain price history for 'GAS' from any price source. yfinance: yfinance returned no data for GAS. | yahoo-cha",
+   "GGP": "Could not obtain price history for 'GGP' from any price source. yfinance: yfinance returned no data for GGP. | yahoo-cha",
+   "GMCR": "Could not obtain price history for 'GMCR' from any price source. yfinance: yfinance returned no data for GMCR. | yahoo-c",
+   "GPS": "Could not obtain price history for 'GPS' from any price source. yfinance: yfinance returned no data for GPS. | yahoo-cha",
+   "HAR": "Could not obtain price history for 'HAR' from any price source. yfinance: yfinance returned no data for HAR. | yahoo-cha",
+   "HBI": "Could not obtain price history for 'HBI' from any price source. yfinance: yfinance returned no data for HBI. | yahoo-cha",
+   "HCBK": "Could not obtain price history for 'HCBK' from any price source. yfinance: yfinance returned no data for HCBK. | yahoo-c",
+   "HCP": "Could not obtain price history for 'HCP' from any price source. yfinance: yfinance returned no data for HCP. | yahoo-cha",
+   "HCR": "Could not obtain price history for 'HCR' from any price source. yfinance: yfinance returned no data for HCR. | yahoo-cha",
+   "HES": "Could not obtain price history for 'HES' from any price source. yfinance: yfinance returned no data for HES. | yahoo-cha",
+   "HET": "Could not obtain price history for 'HET' from any price source. yfinance: yfinance returned no data for HET. | yahoo-cha",
+   "HFC": "Could not obtain price history for 'HFC' from any price source. yfinance: yfinance returned no data for HFC. | yahoo-cha",
+   "HMA": "Could not obtain price history for 'HMA' from any price source. yfinance: yfinance returned no data for HMA. | yahoo-cha",
+   "HNZ": "Could not obtain price history for 'HNZ' from any price source. yfinance: yfinance returned no data for HNZ. | yahoo-cha",
+   "HOLX": "Could not obtain price history for 'HOLX' from any price source. yfinance: yfinance returned no data for HOLX. | yahoo-c",
+   "HONA": "too little history / no volume",
+   "HOT": "Could not obtain price history for 'HOT' from any price source. yfinance: yfinance returned no data for HOT. | yahoo-cha",
+   "HPC": "Could not obtain price history for 'HPC' from any price source. yfinance: yfinance returned no data for HPC. | yahoo-cha",
+   "HRS": "Could not obtain price history for 'HRS' from any price source. yfinance: yfinance returned no data for HRS. | yahoo-cha",
+   "HSH": "Could not obtain price history for 'HSH' from any price source. yfinance: yfinance returned no data for HSH. | yahoo-cha",
+   "HSP": "Could not obtain price history for 'HSP' from any price source. yfinance: yfinance returned no data for HSP. | yahoo-cha",
+   "IAC": "Could not obtain price history for 'IAC' from any price source. yfinance: yfinance returned no data for IAC. | yahoo-cha",
+   "IGT": "Could not obtain price history for 'IGT' from any price source. yfinance: yfinance returned no data for IGT. | yahoo-cha",
+   "IPG": "Could not obtain price history for 'IPG' from any price source. yfinance: yfinance returned no data for IPG. | yahoo-cha",
+   "JCP": "Could not obtain price history for 'JCP' from any price source. yfinance: yfinance returned no data for JCP. | yahoo-cha",
+   "JEC": "Could not obtain price history for 'JEC' from any price source. yfinance: yfinance returned no data for JEC. | yahoo-cha",
+   "JNPR": "Could not obtain price history for 'JNPR' from any price source. yfinance: yfinance returned no data for JNPR. | yahoo-c",
+   "JNS": "Could not obtain price history for 'JNS' from any price source. yfinance: yfinance returned no data for JNS. | yahoo-cha",
+   "JNY": "Could not obtain price history for 'JNY' from any price source. yfinance: yfinance returned no data for JNY. | yahoo-cha",
+   "JOY": "Could not obtain price history for 'JOY' from any price source. yfinance: yfinance returned no data for JOY. | yahoo-cha",
+   "JWN": "Could not obtain price history for 'JWN' from any price source. yfinance: yfinance returned no data for JWN. | yahoo-cha",
+   "K": "Could not obtain price history for 'K' from any price source. yfinance: yfinance returned no data for K. | yahoo-chart: ",
+   "KATE": "Could not obtain price history for 'KATE' from any price source. yfinance: yfinance returned no data for KATE. | yahoo-c",
+   "KORS": "Could not obtain price history for 'KORS' from any price source. yfinance: yfinance returned no data for KORS. | yahoo-c",
+   "KRFT": "Could not obtain price history for 'KRFT' from any price source. yfinance: yfinance returned no data for KRFT. | yahoo-c",
+   "KSE": "Could not obtain price history for 'KSE' from any price source. yfinance: yfinance returned no data for KSE. | yahoo-cha",
+   "KSU": "Could not obtain price history for 'KSU' from any price source. yfinance: yfinance returned no data for KSU. | yahoo-cha",
+   "LEG": "Could not obtain price history for 'LEG' from any price source. yfinance: yfinance returned too little data for LEG (1 r",
+   "LEHMQ": "Could not obtain price history for 'LEHMQ' from any price source. yfinance: yfinance returned no data for LEHMQ. | yahoo",
+   "LIFE": "too little history / no volume",
+   "LLL": "Could not obtain price history for 'LLL' from any price source. yfinance: yfinance returned no data for LLL. | yahoo-cha",
+   "LLTC": "Could not obtain price history for 'LLTC' from any price source. yfinance: yfinance returned no data for LLTC. | yahoo-c",
+   "LM": "Could not obtain price history for 'LM' from any price source. yfinance: yfinance returned no data for LM. | yahoo-chart",
+   "LO": "Could not obtain price history for 'LO' from any price source. yfinance: yfinance returned no data for LO. | yahoo-chart",
+   "LSI": "Could not obtain price history for 'LSI' from any price source. yfinance: yfinance returned no data for LSI. | yahoo-cha",
+   "LVLT": "Could not obtain price history for 'LVLT' from any price source. yfinance: yfinance returned no data for LVLT. | yahoo-c",
+   "LXK": "Could not obtain price history for 'LXK' from any price source. yfinance: yfinance returned no data for LXK. | yahoo-cha",
+   "MDP": "Could not obtain price history for 'MDP' from any price source. yfinance: yfinance returned no data for MDP. | yahoo-cha",
+   "MEE": "Could not obtain price history for 'MEE' from any price source. yfinance: yfinance returned no data for MEE. | yahoo-cha",
+   "MEL": "Could not obtain price history for 'MEL' from any price source. yfinance: yfinance returned no data for MEL. | yahoo-cha",
+   "MER": "Could not obtain price history for 'MER' from any price source. yfinance: yfinance returned no data for MER. | yahoo-cha",
+   "MFE": "Could not obtain price history for 'MFE' from any price source. yfinance: yfinance returned no data for MFE. | yahoo-cha",
+   "MHS": "Could not obtain price history for 'MHS' from any price source. yfinance: yfinance returned no data for MHS. | yahoo-cha",
+   "MIL": "Could not obtain price history for 'MIL' from any price source. yfinance: yfinance returned no data for MIL. | yahoo-cha",
+   "MJN": "Could not obtain price history for 'MJN' from any price source. yfinance: yfinance returned no data for MJN. | yahoo-cha",
+   "MMC": "Could not obtain price history for 'MMC' from any price source. yfinance: yfinance returned no data for MMC. | yahoo-cha",
+   "MNK": "Could not obtain price history for 'MNK' from any price source. yfinance: yfinance returned no data for MNK. | yahoo-cha",
+   "MOLX": "Could not obtain price history for 'MOLX' from any price source. yfinance: yfinance returned no data for MOLX. | yahoo-c",
+   "MON": "Could not obtain price history for 'MON' from any price source. yfinance: yfinance returned no data for MON. | yahoo-cha",
+   "MRO": "Could not obtain price history for 'MRO' from any price source. yfinance: yfinance returned no data for MRO. | yahoo-cha",
+   "MTLQQ": "Could not obtain price history for 'MTLQQ' from any price source. yfinance: yfinance returned no data for MTLQQ. | yahoo",
+   "MWV": "Could not obtain price history for 'MWV' from any price source. yfinance: yfinance returned no data for MWV. | yahoo-cha",
+   "MWW": "Could not obtain price history for 'MWW' from any price source. yfinance: yfinance returned no data for MWW. | yahoo-cha",
+   "MXIM": "Could not obtain price history for 'MXIM' from any price source. yfinance: yfinance returned no data for MXIM. | yahoo-c",
+   "MYL": "Could not obtain price history for 'MYL' from any price source. yfinance: yfinance returned no data for MYL. | yahoo-cha",
+   "NBL": "Could not obtain price history for 'NBL' from any price source. yfinance: yfinance returned no data for NBL. | yahoo-cha",
+   "NCC": "Could not obtain price history for 'NCC' from any price source. yfinance: yfinance returned no data for NCC. | yahoo-cha",
+   "NCR": "Could not obtain price history for 'NCR' from any price source. yfinance: yfinance returned no data for NCR. | yahoo-cha",
+   "NFX": "too little history / no volume",
+   "NLOK": "Could not obtain price history for 'NLOK' from any price source. yfinance: yfinance returned no data for NLOK. | yahoo-c",
+   "NLSN": "Could not obtain price history for 'NLSN' from any price source. yfinance: yfinance returned no data for NLSN. | yahoo-c",
+   "NOVL": "Could not obtain price history for 'NOVL' from any price source. yfinance: yfinance returned no data for NOVL. | yahoo-c",
+   "NSM": "Could not obtain price history for 'NSM' from any price source. yfinance: yfinance returned no data for NSM. | yahoo-cha",
+   "NVLS": "Could not obtain price history for 'NVLS' from any price source. yfinance: yfinance returned no data for NVLS. | yahoo-c",
+   "NYX": "Could not obtain price history for 'NYX' from any price source. yfinance: yfinance returned no data for NYX. | yahoo-cha",
+   "ODP": "Could not obtain price history for 'ODP' from any price source. yfinance: yfinance returned no data for ODP. | yahoo-cha",
+   "OMX": "Could not obtain price history for 'OMX' from any price source. yfinance: yfinance returned no data for OMX. | yahoo-cha",
+   "PBCT": "Could not obtain price history for 'PBCT' from any price source. yfinance: yfinance returned no data for PBCT. | yahoo-c",
+   "PBG": "Could not obtain price history for 'PBG' from any price source. yfinance: yfinance returned no data for PBG. | yahoo-cha",
+   "PCP": "Could not obtain price history for 'PCP' from any price source. yfinance: yfinance returned no data for PCP. | yahoo-cha",
+   "PDCO": "Could not obtain price history for 'PDCO' from any price source. yfinance: yfinance returned no data for PDCO. | yahoo-c",
+   "PEAK": "Could not obtain price history for 'PEAK' from any price source. yfinance: yfinance returned no data for PEAK. | yahoo-c",
+   "PETM": "Could not obtain price history for 'PETM' from any price source. yfinance: yfinance returned no data for PETM. | yahoo-c",
+   "PGL": "Could not obtain price history for 'PGL' from any price source. yfinance: yfinance returned no data for PGL. | yahoo-cha",
+   "PGN": "Could not obtain price history for 'PGN' from any price source. yfinance: yfinance returned no data for PGN. | yahoo-cha",
+   "PKI": "Could not obtain price history for 'PKI' from any price source. yfinance: yfinance returned no data for PKI. | yahoo-cha",
+   "PLL": "Could not obtain price history for 'PLL' from any price source. yfinance: yfinance returned no data for PLL. | yahoo-cha",
+   "PMCS": "Could not obtain price history for 'PMCS' from any price source. yfinance: yfinance returned no data for PMCS. | yahoo-c",
+   "POM": "too little history / no volume",
+   "PTV": "Could not obtain price history for 'PTV' from any price source. yfinance: yfinance returned no data for PTV. | yahoo-cha",
+   "PX": "Could not obtain price history for 'PX' from any price source. yfinance: yfinance returned no data for PX. | yahoo-chart",
+   "PXD": "Could not obtain price history for 'PXD' from any price source. yfinance: yfinance returned no data for PXD. | yahoo-cha",
+   "Q": "too little history / no volume",
+   "QEP": "Could not obtain price history for 'QEP' from any price source. yfinance: yfinance returned no data for QEP. | yahoo-cha",
+   "QLGC": "Could not obtain price history for 'QLGC' from any price source. yfinance: yfinance returned no data for QLGC. | yahoo-c",
+   "QRVO": "Could not obtain price history for 'QRVO' from any price source. yfinance: yfinance returned too little data for QRVO (1",
+   "RAI": "Could not obtain price history for 'RAI' from any price source. yfinance: yfinance returned no data for RAI. | yahoo-cha",
+   "RDC": "Could not obtain price history for 'RDC' from any price source. yfinance: yfinance returned no data for RDC. | yahoo-cha",
+   "RE": "Could not obtain price history for 'RE' from any price source. yfinance: yfinance returned no data for RE. | yahoo-chart",
+   "RHT": "Could not obtain price history for 'RHT' from any price source. yfinance: yfinance returned no data for RHT. | yahoo-cha",
+   "ROH": "Could not obtain price history for 'ROH' from any price source. yfinance: yfinance returned no data for ROH. | yahoo-cha",
+   "RRD": "Could not obtain price history for 'RRD' from any price source. yfinance: yfinance returned no data for RRD. | yahoo-cha",
+   "RSHCQ": "Could not obtain price history for 'RSHCQ' from any price source. yfinance: yfinance returned no data for RSHCQ. | yahoo",
+   "RTN": "Could not obtain price history for 'RTN' from any price source. yfinance: yfinance returned no data for RTN. | yahoo-cha",
+   "RX": "Could not obtain price history for 'RX' from any price source. yfinance: yfinance returned no data for RX. | yahoo-chart",
+   "SAF": "Could not obtain price history for 'SAF' from any price source. yfinance: yfinance returned no data for SAF. | yahoo-cha",
+   "SATS": "too little history / no volume",
+   "SBL": "Could not obtain price history for 'SBL' from any price source. yfinance: yfinance returned no data for SBL. | yahoo-cha",
+   "SCG": "Could not obtain price history for 'SCG' from any price source. yfinance: yfinance returned no data for SCG. | yahoo-cha",
+   "SEE": "Could not obtain price history for 'SEE' from any price source. yfinance: yfinance returned no data for SEE. | yahoo-cha",
+   "SGP": "too little history / no volume",
+   "SIAL": "Could not obtain price history for 'SIAL' from any price source. yfinance: yfinance returned no data for SIAL. | yahoo-c",
+   "SIVB": "Could not obtain price history for 'SIVB' from any price source. yfinance: yfinance returned no data for SIVB. | yahoo-c",
+   "SLR": "Could not obtain price history for 'SLR' from any price source. yfinance: yfinance returned no data for SLR. | yahoo-cha",
+   "SNI": "Could not obtain price history for 'SNI' from any price source. yfinance: yfinance returned no data for SNI. | yahoo-cha",
+   "SNV": "Could not obtain price history for 'SNV' from any price source. yfinance: yfinance returned no data for SNV. | yahoo-cha",
+   "SOLS": "too little history / no volume",
+   "SOV": "Could not obtain price history for 'SOV' from any price source. yfinance: yfinance returned no data for SOV. | yahoo-cha",
+   "SPLS": "too little history / no volume",
+   "SRCL": "Could not obtain price history for 'SRCL' from any price source. yfinance: yfinance returned no data for SRCL. | yahoo-c",
+   "STJ": "Could not obtain price history for 'STJ' from any price source. yfinance: yfinance returned no data for STJ. | yahoo-cha",
+   "STR": "Could not obtain price history for 'STR' from any price source. yfinance: yfinance returned no data for STR. | yahoo-cha",
+   "SUNEQ": "Could not obtain price history for 'SUNEQ' from any price source. yfinance: yfinance returned no data for SUNEQ. | yahoo",
+   "SVU": "Could not obtain price history for 'SVU' from any price source. yfinance: yfinance returned no data for SVU. | yahoo-cha",
+   "SWN": "Could not obtain price history for 'SWN' from any price source. yfinance: yfinance returned no data for SWN. | yahoo-cha",
+   "SWY": "Could not obtain price history for 'SWY' from any price source. yfinance: yfinance returned no data for SWY. | yahoo-cha",
+   "SYMC": "Could not obtain price history for 'SYMC' from any price source. yfinance: yfinance returned no data for SYMC. | yahoo-c",
+   "TEG": "Could not obtain price history for 'TEG' from any price source. yfinance: yfinance returned no data for TEG. | yahoo-cha",
+   "TGNA": "Could not obtain price history for 'TGNA' from any price source. yfinance: yfinance returned too little data for TGNA (1",
+   "TIE": "Could not obtain price history for 'TIE' from any price source. yfinance: yfinance returned no data for TIE. | yahoo-cha",
+   "TIF": "Could not obtain price history for 'TIF' from any price source. yfinance: yfinance returned no data for TIF. | yahoo-cha",
+   "TIN": "Could not obtain price history for 'TIN' from any price source. yfinance: yfinance returned no data for TIN. | yahoo-cha",
+   "TLAB": "Could not obtain price history for 'TLAB' from any price source. yfinance: yfinance returned no data for TLAB. | yahoo-c",
+   "TMK": "Could not obtain price history for 'TMK' from any price source. yfinance: yfinance returned no data for TMK. | yahoo-cha",
+   "TRB": "Could not obtain price history for 'TRB' from any price source. yfinance: yfinance returned no data for TRB. | yahoo-cha",
+   "TSG": "Could not obtain price history for 'TSG' from any price source. yfinance: yfinance returned no data for TSG. | yahoo-cha",
+   "TSS": "Could not obtain price history for 'TSS' from any price source. yfinance: yfinance returned no data for TSS. | yahoo-cha",
+   "TWC": "Could not obtain price history for 'TWC' from any price source. yfinance: yfinance returned no data for TWC. | yahoo-cha",
+   "TWTR": "Could not obtain price history for 'TWTR' from any price source. yfinance: yfinance returned no data for TWTR. | yahoo-c",
+   "TWX": "Could not obtain price history for 'TWX' from any price source. yfinance: yfinance returned no data for TWX. | yahoo-cha",
+   "TXU": "Could not obtain price history for 'TXU' from any price source. yfinance: yfinance returned no data for TXU. | yahoo-cha",
+   "UTX": "Could not obtain price history for 'UTX' from any price source. yfinance: yfinance returned no data for UTX. | yahoo-cha",
+   "UVN": "Could not obtain price history for 'UVN' from any price source. yfinance: yfinance returned no data for UVN. | yahoo-cha",
+   "VAR": "Could not obtain price history for 'VAR' from any price source. yfinance: yfinance returned no data for VAR. | yahoo-cha",
+   "VIAB": "Could not obtain price history for 'VIAB' from any price source. yfinance: yfinance returned no data for VIAB. | yahoo-c",
+   "VIAC": "Could not obtain price history for 'VIAC' from any price source. yfinance: yfinance returned no data for VIAC. | yahoo-c",
+   "WAMUQ": "Could not obtain price history for 'WAMUQ' from any price source. yfinance: yfinance returned no data for WAMUQ. | yahoo",
+   "WBA": "Could not obtain price history for 'WBA' from any price source. yfinance: yfinance returned no data for WBA. | yahoo-cha",
+   "WCG": "Could not obtain price history for 'WCG' from any price source. yfinance: yfinance returned no data for WCG. | yahoo-cha",
+   "WFM": "Could not obtain price history for 'WFM' from any price source. yfinance: yfinance returned no data for WFM. | yahoo-cha",
+   "WFT": "Could not obtain price history for 'WFT' from any price source. yfinance: yfinance returned no data for WFT. | yahoo-cha",
+   "WIN": "Could not obtain price history for 'WIN' from any price source. yfinance: yfinance returned no data for WIN. | yahoo-cha",
+   "WLTW": "Could not obtain price history for 'WLTW' from any price source. yfinance: yfinance returned no data for WLTW. | yahoo-c",
+   "WPX": "Could not obtain price history for 'WPX' from any price source. yfinance: yfinance returned no data for WPX. | yahoo-cha",
+   "WRK": "Could not obtain price history for 'WRK' from any price source. yfinance: yfinance returned no data for WRK. | yahoo-cha",
+   "WWY": "Could not obtain price history for 'WWY' from any price source. yfinance: yfinance returned no data for WWY. | yahoo-cha",
+   "WYE": "Could not obtain price history for 'WYE' from any price source. yfinance: yfinance returned no data for WYE. | yahoo-cha",
+   "WYND": "Could not obtain price history for 'WYND' from any price source. yfinance: yfinance returned no data for WYND. | yahoo-c",
+   "X": "Could not obtain price history for 'X' from any price source. yfinance: yfinance returned no data for X. | yahoo-chart: ",
+   "XEC": "Could not obtain price history for 'XEC' from any price source. yfinance: yfinance returned no data for XEC. | yahoo-cha",
+   "XL": "Could not obtain price history for 'XL' from any price source. yfinance: yfinance returned no data for XL. | yahoo-chart",
+   "XLNX": "Could not obtain price history for 'XLNX' from any price source. yfinance: yfinance returned no data for XLNX. | yahoo-c",
+   "XTO": "Could not obtain price history for 'XTO' from any price source. yfinance: yfinance returned no data for XTO. | yahoo-cha"
+  },
+  "stale_cache_fallback_tickers": [
+   "AES",
+   "AVB",
+   "EA",
+   "EQR",
+   "KVUE",
+   "PSKY",
+   "TECH",
+   "WBD"
+  ],
+  "open_trades_excluded": 291,
+  "open_trades_excluded_by_period": {
+   "test": 291
+  },
+  "trades_not_member_on_signal_date": 18896,
+  "trades_outside_analysed_periods": 4607,
+  "closed_trades_by_period": {
+   "crisis": 9077,
+   "val": 11777,
+   "train": 11707,
+   "test": 2538
+  },
+  "closed_trades_by_period_and_kind": {
+   "crisis": {
+    "TIER": 6975,
+    "E821": 2102
+   },
+   "val": {
+    "TIER": 9141,
+    "E821": 2636
+   },
+   "train": {
+    "TIER": 9434,
+    "E821": 2273
+   },
+   "test": {
+    "TIER": 2044,
+    "E821": 494
+   }
+  },
+  "tercile_cuts_from_train": {
+   "F1_RVOL_wk": [
+    0.886330959983633,
+    1.1907991653978833
+   ],
+   "F2_UD20": [
+    0.840280862499889,
+    1.2376568518237285
+   ],
+   "F3_DD25_stock": [
+    2.0,
+    3.0
+   ]
+  },
+  "nan_feature_counts": {
+   "F1_RVOL_wk": 4,
+   "F2_UD20": 11,
+   "F3_DD25_stock": 0,
+   "F4_DD25_mkt": 0
+  }
+ },
+ "tables": {
+  "all": {
+   "F1_RVOL_wk": {
+    "crisis": {
+     "low": {
+      "n": 3076,
+      "mean_ret": 1.2931509142211643,
+      "median_ret": -2.315243037606285,
+      "mean_excess": -0.2021251363100157,
+      "win_rate": 0.3527308192457737
+     },
+     "mid": {
+      "n": 2939,
+      "mean_ret": 1.388020231094412,
+      "median_ret": -2.308775401613261,
+      "mean_excess": -0.11719328914522856,
+      "win_rate": 0.35045933991153455
+     },
+     "high": {
+      "n": 3062,
+      "mean_ret": 0.28639091200915107,
+      "median_ret": -2.360145820204085,
+      "mean_excess": -0.05392299036067019,
+      "win_rate": 0.34519921619856303
+     },
+     "top_minus_bottom_ret": -1.0067600022120133,
+     "top_minus_bottom_excess": 0.1482021459493455
+    },
+    "val": {
+     "low": {
+      "n": 4029,
+      "mean_ret": 1.5128910109701914,
+      "median_ret": -2.0625688103126816,
+      "mean_excess": -0.29119901764996314,
+      "win_rate": 0.3504591710101762
+     },
+     "mid": {
+      "n": 3851,
+      "mean_ret": 1.2573604760866914,
+      "median_ret": -1.8544799294291092,
+      "mean_excess": -0.4185701140738999,
+      "win_rate": 0.3713321215268761
+     },
+     "high": {
+      "n": 3897,
+      "mean_ret": 1.0071722427670435,
+      "median_ret": -1.6280945748312514,
+      "mean_excess": -0.12789807129015332,
+      "win_rate": 0.38542468565563254
+     },
+     "top_minus_bottom_ret": -0.5057187682031479,
+     "top_minus_bottom_excess": 0.16330094635980982
+    },
+    "train": {
+     "low": {
+      "n": 3901,
+      "mean_ret": 1.0607412908550111,
+      "median_ret": -2.383517398495949,
+      "mean_excess": -0.29804024106815014,
+      "win_rate": 0.3242758267110997
+     },
+     "mid": {
+      "n": 3901,
+      "mean_ret": 0.6900731076017257,
+      "median_ret": -2.185257153232356,
+      "mean_excess": -0.9198339140015501,
+      "win_rate": 0.34760317867213536
+     },
+     "high": {
+      "n": 3901,
+      "mean_ret": 1.505053128238157,
+      "median_ret": -1.7363866805468975,
+      "mean_excess": -0.5955936531382786,
+      "win_rate": 0.389387336580364
+     },
+     "top_minus_bottom_ret": 0.44431183738314584,
+     "top_minus_bottom_excess": -0.2975534120701285
+    },
+    "test": {
+     "low": {
+      "n": 857,
+      "mean_ret": -0.09976513390444462,
+      "median_ret": -2.8824880405163844,
+      "mean_excess": -1.4459039020974465,
+      "win_rate": 0.3033838973162194
+     },
+     "mid": {
+      "n": 899,
+      "mean_ret": -0.4743164531927175,
+      "median_ret": -2.5116471844357946,
+      "mean_excess": -1.6047107164892256,
+      "win_rate": 0.3181312569521691
+     },
+     "high": {
+      "n": 782,
+      "mean_ret": 0.4673682374029462,
+      "median_ret": -2.7206826492428613,
+      "mean_excess": -0.3378182167653717,
+      "win_rate": 0.3132992327365729
+     },
+     "top_minus_bottom_ret": 0.5671333713073908,
+     "top_minus_bottom_excess": 1.1080856853320746
+    },
+    "pooled_crisis_val_train": {
+     "low": {
+      "n": 11006,
+      "mean_ret": 1.2912158705223151,
+      "median_ret": -2.2363106477247596,
+      "mean_excess": -0.2687291242784085,
+      "win_rate": 0.3418135562420498
+     },
+     "mid": {
+      "n": 10691,
+      "mean_ret": 1.086283962711688,
+      "median_ret": -2.072117457692624,
+      "mean_excess": -0.5186247015823087,
+      "win_rate": 0.35693574034234404
+     },
+     "high": {
+      "n": 10860,
+      "mean_ret": 0.9827892684983645,
+      "median_ret": -1.8849853320659526,
+      "mean_excess": -0.2750406833512453,
+      "win_rate": 0.37550644567219155
+     },
+     "top_minus_bottom_ret": -0.30842660202395067,
+     "top_minus_bottom_excess": -0.006311559072836814
+    }
+   },
+   "F2_UD20": {
+    "crisis": {
+     "low": {
+      "n": 3070,
+      "mean_ret": 0.9516505668325737,
+      "median_ret": -1.8934826185029507,
+      "mean_excess": -0.1441171805550938,
+      "win_rate": 0.38859934853420197
+     },
+     "mid": {
+      "n": 2936,
+      "mean_ret": 1.1395445430784918,
+      "median_ret": -2.2337052407069677,
+      "mean_excess": 0.04163411134759554,
+      "win_rate": 0.345708446866485
+     },
+     "high": {
+      "n": 3064,
+      "mean_ret": 0.9446419161513754,
+      "median_ret": -2.850339506358229,
+      "mean_excess": -0.19067111532281397,
+      "win_rate": 0.31462140992167104
+     },
+     "top_minus_bottom_ret": -0.00700865068119827,
+     "top_minus_bottom_excess": -0.046553934767720184
+    },
+    "val": {
+     "low": {
+      "n": 3512,
+      "mean_ret": 1.170299810759947,
+      "median_ret": -1.2660872989954997,
+      "mean_excess": -0.33567033603800916,
+      "win_rate": 0.4134396355353075
+     },
+     "mid": {
+      "n": 4022,
+      "mean_ret": 1.8224062515667034,
+      "median_ret": -1.6315159507311994,
+      "mean_excess": 0.12167201052893402,
+      "win_rate": 0.3761810044753854
+     },
+     "high": {
+      "n": 4243,
+      "mean_ret": 0.8066633107428014,
+      "median_ret": -2.3567148299889706,
+      "mean_excess": -0.6113749095946033,
+      "win_rate": 0.32500589205750646
+     },
+     "top_minus_bottom_ret": -0.36363650001714554,
+     "top_minus_bottom_excess": -0.2757045735565941
+    },
+    "train": {
+     "low": {
+      "n": 3901,
+      "mean_ret": 1.0933140941352208,
+      "median_ret": -1.701022858519441,
+      "mean_excess": -0.6895481416313934,
+      "win_rate": 0.3904127146885414
+     },
+     "mid": {
+      "n": 3901,
+      "mean_ret": 1.0050843177263844,
+      "median_ret": -2.1117704857160247,
+      "mean_excess": -0.6339572120897152,
+      "win_rate": 0.34606511150986924
+     },
+     "high": {
+      "n": 3901,
+      "mean_ret": 1.1574691148332883,
+      "median_ret": -2.462633646141621,
+      "mean_excess": -0.4899624544868702,
+      "win_rate": 0.3247885157651884
+     },
+     "top_minus_bottom_ret": 0.06415502069806744,
+     "top_minus_bottom_excess": 0.19958568714452324
+    },
+    "test": {
+     "low": {
+      "n": 787,
+      "mean_ret": 0.03769739238967898,
+      "median_ret": -2.1275321422643323,
+      "mean_excess": -1.5163577022234933,
+      "win_rate": 0.37738246505717915
+     },
+     "mid": {
+      "n": 886,
+      "mean_ret": -0.44647205687393343,
+      "median_ret": -2.859326513615934,
+      "mean_excess": -1.4681706581915515,
+      "win_rate": 0.28442437923250563
+     },
+     "high": {
+      "n": 865,
+      "mean_ret": 0.2537331156674786,
+      "median_ret": -3.068224888610027,
+      "mean_excess": -0.5222840565598174,
+      "win_rate": 0.27976878612716766
+     },
+     "top_minus_bottom_ret": 0.2160357232777996,
+     "top_minus_bottom_excess": 0.994073645663676
+    },
+    "pooled_crisis_val_train": {
+     "low": {
+      "n": 10483,
+      "mean_ret": 1.0776188549829657,
+      "median_ret": -1.6242586105265522,
+      "mean_excess": -0.411260256126461,
+      "win_rate": 0.39759610798435563
+     },
+     "mid": {
+      "n": 10859,
+      "mean_ret": 1.344161952825339,
+      "median_ret": -1.9698525678298218,
+      "mean_excess": -0.17142135621125942,
+      "win_rate": 0.3571231236762133
+     },
+     "high": {
+      "n": 11208,
+      "mean_ret": 0.9664830724066898,
+      "median_ret": -2.4884783821718495,
+      "mean_excess": -0.45410631457104605,
+      "win_rate": 0.32209136331192006
+     },
+     "top_minus_bottom_ret": -0.11113578257627588,
+     "top_minus_bottom_excess": -0.042846058444585056
+    }
+   },
+   "F3_DD25_stock": {
+    "crisis": {
+     "low": {
+      "n": 4129,
+      "mean_ret": 1.5823198431519332,
+      "median_ret": -2.3882482593268195,
+      "mean_excess": -0.028578604885517184,
+      "win_rate": 0.3555340276095907
+     },
+     "mid": {
+      "n": 1706,
+      "mean_ret": 1.2091085444007736,
+      "median_ret": -2.1642160128442054,
+      "mean_excess": -0.13565267398396225,
+      "win_rate": 0.3511137162954279
+     },
+     "high": {
+      "n": 3242,
+      "mean_ret": 0.10423036236296898,
+      "median_ret": -2.3740808718790083,
+      "mean_excess": -0.2411646117158751,
+      "win_rate": 0.34083898827884024
+     },
+     "top_minus_bottom_ret": -1.4780894807889642,
+     "top_minus_bottom_excess": -0.21258600683035792
+    },
+    "val": {
+     "low": {
+      "n": 5459,
+      "mean_ret": 1.08618665132294,
+      "median_ret": -2.140230245098751,
+      "mean_excess": -0.5500378211564397,
+      "win_rate": 0.34273676497527017
+     },
+     "mid": {
+      "n": 2463,
+      "mean_ret": 1.2922482281510872,
+      "median_ret": -1.789812102532562,
+      "mean_excess": -0.12881100564517134,
+      "win_rate": 0.3759642712139667
+     },
+     "high": {
+      "n": 3855,
+      "mean_ret": 1.4916168589270717,
+      "median_ret": -1.438703628097926,
+      "mean_excess": 0.009427973377183874,
+      "win_rate": 0.4012970168612192
+     },
+     "top_minus_bottom_ret": 0.40543020760413184,
+     "top_minus_bottom_excess": 0.5594657945336237
+    },
+    "train": {
+     "low": {
+      "n": 5486,
+      "mean_ret": 0.6398738544380098,
+      "median_ret": -2.464341740290293,
+      "mean_excess": -0.6527201131974242,
+      "win_rate": 0.3209989063069632
+     },
+     "mid": {
+      "n": 2542,
+      "mean_ret": 1.1450403181175122,
+      "median_ret": -1.9177905021430353,
+      "mean_excess": -0.6501319477112176,
+      "win_rate": 0.3690007867820614
+     },
+     "high": {
+      "n": 3679,
+      "mean_ret": 1.7010007075446831,
+      "median_ret": -1.687029492803005,
+      "mean_excess": -0.5126094171187552,
+      "win_rate": 0.39195433541723296
+     },
+     "top_minus_bottom_ret": 1.0611268531066733,
+     "top_minus_bottom_excess": 0.140110696078669
+    },
+    "test": {
+     "low": {
+      "n": 1281,
+      "mean_ret": -0.6093652276030509,
+      "median_ret": -2.7915004348306183,
+      "mean_excess": -1.6619310956969326,
+      "win_rate": 0.2997658079625293
+     },
+     "mid": {
+      "n": 536,
+      "mean_ret": -0.03977253325070984,
+      "median_ret": -2.764847076353638,
+      "mean_excess": -1.1498063450464135,
+      "win_rate": 0.31716417910447764
+     },
+     "high": {
+      "n": 721,
+      "mean_ret": 0.9091368721978226,
+      "median_ret": -2.534877111639411,
+      "mean_excess": -0.2783890280155297,
+      "win_rate": 0.3287101248266297
+     },
+     "top_minus_bottom_ret": 1.5185020998008736,
+     "top_minus_bottom_excess": 1.383542067681403
+    },
+    "pooled_crisis_val_train": {
+     "low": {
+      "n": 15074,
+      "mean_ret": 1.0596550038074288,
+      "median_ret": -2.3292808340121374,
+      "mean_excess": -0.44457211531553503,
+      "win_rate": 0.33833090088894785
+     },
+     "mid": {
+      "n": 6711,
+      "mean_ret": 1.215353755228515,
+      "median_ret": -1.913696766367945,
+      "mean_excess": -0.32801674561207145,
+      "win_rate": 0.36700938757264195
+     },
+     "high": {
+      "n": 10776,
+      "mean_ret": 1.1457015060320617,
+      "median_ret": -1.8456174470659614,
+      "mean_excess": -0.24419087596452518,
+      "win_rate": 0.3799183370452858
+     },
+     "top_minus_bottom_ret": 0.08604650222463284,
+     "top_minus_bottom_excess": 0.20038123935100985
+    }
+   },
+   "F4_DD25_mkt": {
+    "crisis": {
+     "0-2": {
+      "n": 530,
+      "mean_ret": 1.8338998823673356,
+      "median_ret": -1.2282163442168759,
+      "mean_excess": -0.2425243421305109,
+      "win_rate": 0.4339622641509434
+     },
+     "3-4": {
+      "n": 1803,
+      "mean_ret": 0.27352075344294513,
+      "median_ret": -2.453588443257737,
+      "mean_excess": -0.10544515562919113,
+      "win_rate": 0.3189129229062673
+     },
+     "5+": {
+      "n": 6744,
+      "mean_ret": 1.1074922579760498,
+      "median_ret": -2.3629909294282045,
+      "mean_excess": -0.12049594834567097,
+      "win_rate": 0.35097864768683273
+     },
+     "top_minus_bottom_ret": -0.7264076243912858,
+     "top_minus_bottom_excess": 0.12202839378483994
+    },
+    "val": {
+     "0-2": {
+      "n": 1001,
+      "mean_ret": 0.8617108455690562,
+      "median_ret": -1.790289577259041,
+      "mean_excess": -0.642330374227668,
+      "win_rate": 0.38161838161838163
+     },
+     "3-4": {
+      "n": 2757,
+      "mean_ret": 0.8765471602618157,
+      "median_ret": -2.3385429227198107,
+      "mean_excess": -0.12190341334980741,
+      "win_rate": 0.3398621690243018
+     },
+     "5+": {
+      "n": 8019,
+      "mean_ret": 1.4444781430871017,
+      "median_ret": -1.6961597654249871,
+      "mean_excess": -0.28738155880043686,
+      "win_rate": 0.3772290809327846
+     },
+     "top_minus_bottom_ret": 0.5827672975180455,
+     "top_minus_bottom_excess": 0.35494881542723117
+    },
+    "train": {
+     "0-2": {
+      "n": 414,
+      "mean_ret": -0.3123066648557436,
+      "median_ret": -2.7971071589726115,
+      "mean_excess": -1.8950122171417647,
+      "win_rate": 0.28743961352657005
+     },
+     "3-4": {
+      "n": 2475,
+      "mean_ret": 1.2931744887569416,
+      "median_ret": -2.312657778473459,
+      "mean_excess": -0.5888728358782168,
+      "win_rate": 0.3385858585858586
+     },
+     "5+": {
+      "n": 8818,
+      "mean_ret": 1.0895566065701263,
+      "median_ret": -2.031987759199405,
+      "mean_excess": -0.5531132536819695,
+      "win_rate": 0.3610796098888637
+     },
+     "top_minus_bottom_ret": 1.4018632714258699,
+     "top_minus_bottom_excess": 1.341898963459795
+    },
+    "test": {
+     "0-2": {
+      "n": 0,
+      "mean_ret": null,
+      "median_ret": null,
+      "mean_excess": null,
+      "win_rate": null
+     },
+     "3-4": {
+      "n": 254,
+      "mean_ret": 0.1414024102002728,
+      "median_ret": -2.56462321947693,
+      "mean_excess": -1.6768175322624004,
+      "win_rate": 0.3464566929133858
+     },
+     "5+": {
+      "n": 2284,
+      "mean_ret": -0.07983514085732413,
+      "median_ret": -2.7254723228442246,
+      "mean_excess": -1.103343594806128,
+      "win_rate": 0.30779334500875655
+     },
+     "top_minus_bottom_ret": null,
+     "top_minus_bottom_excess": null
+    },
+    "pooled_crisis_val_train": {
+     "0-2": {
+      "n": 1945,
+      "mean_ret": 0.876732408647319,
+      "median_ret": -2.0065266198857956,
+      "mean_excess": -0.8000234775464046,
+      "win_rate": 0.3758354755784062
+     },
+     "3-4": {
+      "n": 7035,
+      "mean_ret": 0.8685721818014055,
+      "median_ret": -2.348044823401152,
+      "mean_excess": -0.28197094456338834,
+      "win_rate": 0.334044065387349
+     },
+     "5+": {
+      "n": 23581,
+      "mean_ret": 1.2153813737306018,
+      "median_ret": -1.995189372134043,
+      "mean_excess": -0.33902252095464636,
+      "win_rate": 0.36368262584283956
+     },
+     "top_minus_bottom_ret": 0.3386489650832828,
+     "top_minus_bottom_excess": 0.4610009565917582
+    }
+   }
+  },
+  "rule1_TIER": {
+   "F1_RVOL_wk": {
+    "crisis": {
+     "low": {
+      "n": 1972,
+      "mean_ret": 1.517896269793399,
+      "median_ret": -2.3045333388693745,
+      "mean_excess": -0.18716187356543032,
+      "win_rate": 0.3509127789046653
+     },
+     "mid": {
+      "n": 2262,
+      "mean_ret": 1.5204124370291812,
+      "median_ret": -2.1765599274686687,
+      "mean_excess": 0.058477815455065196,
+      "win_rate": 0.36118479221927496
+     },
+     "high": {
+      "n": 2741,
+      "mean_ret": 0.134784286828008,
+      "median_ret": -2.32359753931074,
+      "mean_excess": -0.15229475343967008,
+      "win_rate": 0.3476833272528274
+     },
+     "top_minus_bottom_ret": -1.383111982965391,
+     "top_minus_bottom_excess": 0.03486712012576024
+    },
+    "val": {
+     "low": {
+      "n": 2518,
+      "mean_ret": 2.0058666501264155,
+      "median_ret": -1.9345341351972967,
+      "mean_excess": -0.007252988642280104,
+      "win_rate": 0.3506751389992057
+     },
+     "mid": {
+      "n": 3049,
+      "mean_ret": 1.2941067386608747,
+      "median_ret": -1.7948159400730357,
+      "mean_excess": -0.39558803611438703,
+      "win_rate": 0.3778287963266645
+     },
+     "high": {
+      "n": 3574,
+      "mean_ret": 0.9969690933933596,
+      "median_ret": -1.571158556438912,
+      "mean_excess": -0.09211814259988545,
+      "win_rate": 0.3914381645215445
+     },
+     "top_minus_bottom_ret": -1.0088975567330558,
+     "top_minus_bottom_excess": -0.08486515395760534
+    },
+    "train": {
+     "low": {
+      "n": 2688,
+      "mean_ret": 1.0869069289723623,
+      "median_ret": -2.321575766718559,
+      "mean_excess": -0.23003157938360047,
+      "win_rate": 0.3229166666666667
+     },
+     "mid": {
+      "n": 3180,
+      "mean_ret": 0.8072201860328139,
+      "median_ret": -2.176714894355647,
+      "mean_excess": -0.9147711273488836,
+      "win_rate": 0.34968553459119495
+     },
+     "high": {
+      "n": 3562,
+      "mean_ret": 1.5381833379980905,
+      "median_ret": -1.7551891107436157,
+      "mean_excess": -0.6906718337112401,
+      "win_rate": 0.3905109489051095
+     },
+     "top_minus_bottom_ret": 0.4512764090257282,
+     "top_minus_bottom_excess": -0.4606402543276396
+    },
+    "test": {
+     "low": {
+      "n": 610,
+      "mean_ret": -0.11113198985826132,
+      "median_ret": -2.64529506926075,
+      "mean_excess": -1.768412026538466,
+      "win_rate": 0.3163934426229508
+     },
+     "mid": {
+      "n": 744,
+      "mean_ret": -0.2961993586031465,
+      "median_ret": -2.561087794304384,
+      "mean_excess": -1.6204041268560405,
+      "win_rate": 0.31451612903225806
+     },
+     "high": {
+      "n": 690,
+      "mean_ret": 0.7879889824864768,
+      "median_ret": -2.7177899395553595,
+      "mean_excess": -0.08760709654179631,
+      "win_rate": 0.3217391304347826
+     },
+     "top_minus_bottom_ret": 0.8991209723447381,
+     "top_minus_bottom_excess": 1.6808049299966696
+    },
+    "pooled_crisis_val_train": {
+     "low": {
+      "n": 7178,
+      "mean_ret": 1.5276775556044313,
+      "median_ret": -2.173933526329186,
+      "mean_excess": -0.14010464272156686,
+      "win_rate": 0.3403455001393146
+     },
+     "mid": {
+      "n": 8491,
+      "mean_ret": 1.1720485891321826,
+      "median_ret": -2.0088235278262423,
+      "mean_excess": -0.4690664572515438,
+      "win_rate": 0.3628547874219762
+     },
+     "high": {
+      "n": 9877,
+      "mean_ret": 0.9528824865781749,
+      "median_ret": -1.852984507435762,
+      "mean_excess": -0.3246778609405248,
+      "win_rate": 0.3789612230434342
+     },
+     "top_minus_bottom_ret": -0.5747950690262564,
+     "top_minus_bottom_excess": -0.18457321821895795
+    }
+   },
+   "F2_UD20": {
+    "crisis": {
+     "low": {
+      "n": 2918,
+      "mean_ret": 0.9663752134138136,
+      "median_ret": -1.8526097891751026,
+      "mean_excess": -0.11599177628043739,
+      "win_rate": 0.39067854694996573
+     },
+     "mid": {
+      "n": 2322,
+      "mean_ret": 1.2941636809259605,
+      "median_ret": -2.1246510992602605,
+      "mean_excess": 0.2159451873857369,
+      "win_rate": 0.35228251507321273
+     },
+     "high": {
+      "n": 1732,
+      "mean_ret": 0.6281090610482761,
+      "median_ret": -2.982524708348089,
+      "mean_excess": -0.408675185849396,
+      "win_rate": 0.2909930715935335
+     },
+     "top_minus_bottom_ret": -0.3382661523655375,
+     "top_minus_bottom_excess": -0.2926834095689586
+    },
+    "val": {
+     "low": {
+      "n": 3312,
+      "mean_ret": 1.231188394032514,
+      "median_ret": -1.1773273744015267,
+      "mean_excess": -0.3204020457640926,
+      "win_rate": 0.4157608695652174
+     },
+     "mid": {
+      "n": 3207,
+      "mean_ret": 1.8417670843859428,
+      "median_ret": -1.620666500493495,
+      "mean_excess": 0.16736747339590416,
+      "win_rate": 0.37449329591518554
+     },
+     "high": {
+      "n": 2622,
+      "mean_ret": 0.9822380664842805,
+      "median_ret": -2.3276901973438626,
+      "mean_excess": -0.3925313122715513,
+      "win_rate": 0.32646834477498093
+     },
+     "top_minus_bottom_ret": -0.24895032754823343,
+     "top_minus_bottom_excess": -0.07212926650745871
+    },
+    "train": {
+     "low": {
+      "n": 3698,
+      "mean_ret": 1.163287042959454,
+      "median_ret": -1.6111549753142662,
+      "mean_excess": -0.679346966098755,
+      "win_rate": 0.3958896700919416
+     },
+     "mid": {
+      "n": 3202,
+      "mean_ret": 1.1416077342075162,
+      "median_ret": -2.042028972334159,
+      "mean_excess": -0.6149104693394521,
+      "win_rate": 0.3529044347282948
+     },
+     "high": {
+      "n": 2530,
+      "mean_ret": 1.1898464888595763,
+      "median_ret": -2.5534812129343445,
+      "mean_excess": -0.5953761812544992,
+      "win_rate": 0.30711462450592886
+     },
+     "top_minus_bottom_ret": 0.02655944590012238,
+     "top_minus_bottom_excess": 0.0839707848442558
+    },
+    "test": {
+     "low": {
+      "n": 740,
+      "mean_ret": 0.10019803289495958,
+      "median_ret": -2.116555066204856,
+      "mean_excess": -1.574589070982385,
+      "win_rate": 0.38513513513513514
+     },
+     "mid": {
+      "n": 738,
+      "mean_ret": -0.1412152246692255,
+      "median_ret": -2.7630511148580172,
+      "mean_excess": -1.2850964137598135,
+      "win_rate": 0.3021680216802168
+     },
+     "high": {
+      "n": 566,
+      "mean_ret": 0.5046287151325215,
+      "median_ret": -3.156132495896574,
+      "mean_excess": -0.40841667367754486,
+      "win_rate": 0.24911660777385158
+     },
+     "top_minus_bottom_ret": 0.4044306822375619,
+     "top_minus_bottom_excess": 1.1661723973048401
+    },
+    "pooled_crisis_val_train": {
+     "low": {
+      "n": 9928,
+      "mean_ret": 1.1280634889848162,
+      "median_ret": -1.545217689973588,
+      "mean_excess": -0.3940230317677465,
+      "win_rate": 0.40098710717163577
+     },
+     "mid": {
+      "n": 8731,
+      "mean_ret": 1.4393566683848662,
+      "median_ret": -1.8935153459801568,
+      "mean_excess": -0.10660532705699008,
+      "win_rate": 0.3606688809987401
+     },
+     "high": {
+      "n": 6884,
+      "mean_ret": 0.9694399652632374,
+      "median_ret": -2.5462380384141503,
+      "mean_excess": -0.47114239704256894,
+      "win_rate": 0.31042998256827425
+     },
+     "top_minus_bottom_ret": -0.15862352372157884,
+     "top_minus_bottom_excess": -0.07711936527482244
+    }
+   },
+   "F3_DD25_stock": {
+    "crisis": {
+     "low": {
+      "n": 2776,
+      "mean_ret": 1.8607129898358972,
+      "median_ret": -2.3365224000122256,
+      "mean_excess": 0.0012918866175855685,
+      "win_rate": 0.3595100864553314
+     },
+     "mid": {
+      "n": 1359,
+      "mean_ret": 1.1854196394893017,
+      "median_ret": -2.126074602081729,
+      "mean_excess": -0.1756849405892615,
+      "win_rate": 0.35467255334805003
+     },
+     "high": {
+      "n": 2840,
+      "mean_ret": 0.009008294696390091,
+      "median_ret": -2.2769223354629275,
+      "mean_excess": -0.1475622388307809,
+      "win_rate": 0.3457746478873239
+     },
+     "top_minus_bottom_ret": -1.851704695139507,
+     "top_minus_bottom_excess": -0.14885412544836646
+    },
+    "val": {
+     "low": {
+      "n": 3711,
+      "mean_ret": 1.305493357702608,
+      "median_ret": -2.0619707300387535,
+      "mean_excess": -0.44994682946022274,
+      "win_rate": 0.3454594448935597
+     },
+     "mid": {
+      "n": 1963,
+      "mean_ret": 1.3040197605355075,
+      "median_ret": -1.7196660119643048,
+      "mean_excess": 0.007107512600774793,
+      "win_rate": 0.3779928680590932
+     },
+     "high": {
+      "n": 3467,
+      "mean_ret": 1.4869323826413643,
+      "median_ret": -1.415570756892337,
+      "mean_excess": 0.029466238167161183,
+      "win_rate": 0.40669166426305164
+     },
+     "top_minus_bottom_ret": 0.1814390249387563,
+     "top_minus_bottom_excess": 0.47941306762738395
+    },
+    "train": {
+     "low": {
+      "n": 4038,
+      "mean_ret": 0.73870050314876,
+      "median_ret": -2.425153162977539,
+      "mean_excess": -0.6790517549372888,
+      "win_rate": 0.3241703813769193
+     },
+     "mid": {
+      "n": 2098,
+      "mean_ret": 1.1311368416405307,
+      "median_ret": -1.922882050718966,
+      "mean_excess": -0.7229368311009137,
+      "win_rate": 0.3674928503336511
+     },
+     "high": {
+      "n": 3298,
+      "mean_ret": 1.694802964419793,
+      "median_ret": -1.6969916765171678,
+      "mean_excess": -0.5378252764672754,
+      "win_rate": 0.3917525773195876
+     },
+     "top_minus_bottom_ret": 0.956102461271033,
+     "top_minus_bottom_excess": 0.14122647847001335
+    },
+    "test": {
+     "low": {
+      "n": 966,
+      "mean_ret": -0.4913628923557197,
+      "median_ret": -2.768305058690296,
+      "mean_excess": -1.7373157056760007,
+      "win_rate": 0.30124223602484473
+     },
+     "mid": {
+      "n": 442,
+      "mean_ret": 0.07641573206012889,
+      "median_ret": -2.6940415760733694,
+      "mean_excess": -1.1602943492926847,
+      "win_rate": 0.3167420814479638
+     },
+     "high": {
+      "n": 636,
+      "mean_ret": 1.095016292054146,
+      "median_ret": -2.4822615749517385,
+      "mean_excess": -0.24160979420253778,
+      "win_rate": 0.34276729559748426
+     },
+     "top_minus_bottom_ret": 1.5863791844098656,
+     "top_minus_bottom_excess": 1.495705911473463
+    },
+    "pooled_crisis_val_train": {
+     "low": {
+      "n": 10525,
+      "mean_ret": 1.2344795954331136,
+      "median_ret": -2.2730982951310152,
+      "mean_excess": -0.4188292060155098,
+      "win_rate": 0.34099762470308786
+     },
+     "mid": {
+      "n": 5420,
+      "mean_ret": 1.2073618401769364,
+      "median_ret": -1.884479022351998,
+      "mean_excess": -0.3213146233718086,
+      "win_rate": 0.36808118081180813
+     },
+     "high": {
+      "n": 9605,
+      "mean_ret": 1.1213158047071146,
+      "median_ret": -1.78102681589547,
+      "mean_excess": -0.21766424490816708,
+      "win_rate": 0.3835502342529932
+     },
+     "top_minus_bottom_ret": -0.11316379072599902,
+     "top_minus_bottom_excess": 0.20116496110734275
+    }
+   },
+   "F4_DD25_mkt": {
+    "crisis": {
+     "0-2": {
+      "n": 378,
+      "mean_ret": 1.0485414381805438,
+      "median_ret": -1.3520587246414695,
+      "mean_excess": -0.44108302912484026,
+      "win_rate": 0.41798941798941797
+     },
+     "3-4": {
+      "n": 1035,
+      "mean_ret": 0.04548726920252094,
+      "median_ret": -2.504329239242009,
+      "mean_excess": -0.36453944163336977,
+      "win_rate": 0.3101449275362319
+     },
+     "5+": {
+      "n": 5562,
+      "mean_ret": 1.1432003091570124,
+      "median_ret": -2.2682731633790034,
+      "mean_excess": -0.019816362493721536,
+      "win_rate": 0.3565264293419633
+     },
+     "top_minus_bottom_ret": 0.09465887097646863,
+     "top_minus_bottom_excess": 0.4212666666311187
+    },
+    "val": {
+     "0-2": {
+      "n": 752,
+      "mean_ret": 0.9713185572285539,
+      "median_ret": -1.580498065912106,
+      "mean_excess": -0.608079042712419,
+      "win_rate": 0.3976063829787234
+     },
+     "3-4": {
+      "n": 1949,
+      "mean_ret": 1.1373999759838127,
+      "median_ret": -2.0844152063540844,
+      "mean_excess": 0.14007710282141378,
+      "win_rate": 0.35915854284248333
+     },
+     "5+": {
+      "n": 6440,
+      "mean_ret": 1.4926160097445442,
+      "median_ret": -1.6573596835531168,
+      "mean_excess": -0.21263602833000222,
+      "win_rate": 0.3781055900621118
+     },
+     "top_minus_bottom_ret": 0.5212974525159904,
+     "top_minus_bottom_excess": 0.39544301438241675
+    },
+    "train": {
+     "0-2": {
+      "n": 308,
+      "mean_ret": -0.06471300640351484,
+      "median_ret": -2.7676806684592217,
+      "mean_excess": -1.5837878833239178,
+      "win_rate": 0.288961038961039
+     },
+     "3-4": {
+      "n": 1816,
+      "mean_ret": 1.1731739560294987,
+      "median_ret": -2.3386917544702843,
+      "mean_excess": -0.6791854071182611,
+      "win_rate": 0.33204845814977973
+     },
+     "5+": {
+      "n": 7310,
+      "mean_ret": 1.2086054177777996,
+      "median_ret": -1.9544881552120308,
+      "mean_excess": -0.5897774080006887,
+      "win_rate": 0.36662106703146374
+     },
+     "top_minus_bottom_ret": 1.2733184241813145,
+     "top_minus_bottom_excess": 0.9940104753232292
+    },
+    "test": {
+     "0-2": {
+      "n": 0,
+      "mean_ret": null,
+      "median_ret": null,
+      "mean_excess": null,
+      "win_rate": null
+     },
+     "3-4": {
+      "n": 191,
+      "mean_ret": 0.2848105165809722,
+      "median_ret": -2.319337361600049,
+      "mean_excess": -1.7115664604781466,
+      "win_rate": 0.36649214659685864
+     },
+     "5+": {
+      "n": 1853,
+      "mean_ret": 0.1085541028788031,
+      "median_ret": -2.6962375735646082,
+      "mean_excess": -1.0889647648310152,
+      "win_rate": 0.31246627091203455
+     },
+     "top_minus_bottom_ret": null,
+     "top_minus_bottom_excess": null
+    },
+    "pooled_crisis_val_train": {
+     "0-2": {
+      "n": 1438,
+      "mean_ret": 0.769713917034656,
+      "median_ret": -1.9485562946159773,
+      "mean_excess": -0.7731651552104976,
+      "win_rate": 0.3796940194714882
+     },
+     "3-4": {
+      "n": 4800,
+      "mean_ret": 0.9154907877013815,
+      "median_ret": -2.286445595867076,
+      "mean_excess": -0.2786851558371593,
+      "win_rate": 0.3383333333333333
+     },
+     "5+": {
+      "n": 19312,
+      "mean_ret": 1.284477673272674,
+      "median_ret": -1.9362673706553035,
+      "mean_excess": -0.2998585067895779,
+      "win_rate": 0.36754349627174815
+     },
+     "top_minus_bottom_ret": 0.514763756238018,
+     "top_minus_bottom_excess": 0.47330664842091963
+    }
+   }
+  },
+  "rule2_E821": {
+   "F1_RVOL_wk": {
+    "crisis": {
+     "low": {
+      "n": 1104,
+      "mean_ret": 0.8917035943040932,
+      "median_ret": -2.3935447360383613,
+      "mean_excess": -0.22885299331393094,
+      "win_rate": 0.35597826086956524
+     },
+     "mid": {
+      "n": 677,
+      "mean_ret": 0.9456699063906486,
+      "median_ret": -2.7564788346447933,
+      "mean_excess": -0.7041475559190316,
+      "win_rate": 0.31462333825701627
+     },
+     "high": {
+      "n": 321,
+      "mean_ret": 1.5809509108300626,
+      "median_ret": -3.1204027910517795,
+      "mean_excess": 0.7860676719431892,
+      "win_rate": 0.32398753894080995
+     },
+     "top_minus_bottom_ret": 0.6892473165259694,
+     "top_minus_bottom_excess": 1.01492066525712
+    },
+    "val": {
+     "low": {
+      "n": 1511,
+      "mean_ret": 0.6913736983326201,
+      "median_ret": -2.3226740806596258,
+      "mean_excess": -0.7643797595701128,
+      "win_rate": 0.3500992720052945
+     },
+     "mid": {
+      "n": 802,
+      "mean_ret": 1.1176605327092777,
+      "median_ret": -2.2034015970784693,
+      "mean_excess": -0.5059421286606267,
+      "win_rate": 0.34663341645885287
+     },
+     "high": {
+      "n": 323,
+      "mean_ret": 1.1200702485303418,
+      "median_ret": -2.220365832344773,
+      "mean_excess": -0.5238035361168318,
+      "win_rate": 0.3188854489164087
+     },
+     "top_minus_bottom_ret": 0.4286965501977217,
+     "top_minus_bottom_excess": 0.240576223453281
+    },
+    "train": {
+     "low": {
+      "n": 1213,
+      "mean_ret": 1.0027584093550599,
+      "median_ret": -2.5493371100095197,
+      "mean_excess": -0.448746986829131,
+      "win_rate": 0.32728771640560594
+     },
+     "mid": {
+      "n": 721,
+      "mean_ret": 0.1733911250623914,
+      "median_ret": -2.312443047655355,
+      "mean_excess": -0.9421635416790535,
+      "win_rate": 0.33841886269070737
+     },
+     "high": {
+      "n": 339,
+      "mean_ret": 1.1569416026780304,
+      "median_ret": -1.4906414599590967,
+      "mean_excess": 0.4034284094012173,
+      "win_rate": 0.3775811209439528
+     },
+     "top_minus_bottom_ret": 0.15418319332297048,
+     "top_minus_bottom_excess": 0.8521753962303483
+    },
+    "test": {
+     "low": {
+      "n": 247,
+      "mean_ret": -0.07169314146789395,
+      "median_ret": -3.3153129933428005,
+      "mean_excess": -0.6494263478099084,
+      "win_rate": 0.27125506072874495
+     },
+     "mid": {
+      "n": 155,
+      "mean_ret": -1.329278507222658,
+      "median_ret": -2.2025775345101417,
+      "mean_excess": -1.5293823467285124,
+      "win_rate": 0.33548387096774196
+     },
+     "high": {
+      "n": 92,
+      "mean_ret": -1.9372873507235344,
+      "median_ret": -2.8518474441882766,
+      "mean_excess": -2.214401618442188,
+      "win_rate": 0.25
+     },
+     "top_minus_bottom_ret": -1.8655942092556406,
+     "top_minus_bottom_excess": -1.5649752706322797
+    },
+    "pooled_crisis_val_train": {
+     "low": {
+      "n": 3828,
+      "mean_ret": 0.8478193251933114,
+      "median_ret": -2.434565041225367,
+      "mean_excess": -0.5099168276783583,
+      "win_rate": 0.3445663531870428
+     },
+     "mid": {
+      "n": 2200,
+      "mean_ret": 0.7552714886496792,
+      "median_ret": -2.4309438304453423,
+      "mean_excess": -0.7098969982243657,
+      "win_rate": 0.3340909090909091
+     },
+     "high": {
+      "n": 983,
+      "mean_ret": 1.2832870152183138,
+      "median_ret": -2.121930856048726,
+      "mean_excess": 0.22370438587491348,
+      "win_rate": 0.340793489318413
+     },
+     "top_minus_bottom_ret": 0.4354676900250024,
+     "top_minus_bottom_excess": 0.7336212135532718
+    }
+   },
+   "F2_UD20": {
+    "crisis": {
+     "low": {
+      "n": 152,
+      "mean_ret": 0.6689761015427202,
+      "median_ret": -2.6142222231568035,
+      "mean_excess": -0.6840509284067202,
+      "win_rate": 0.34868421052631576
+     },
+     "mid": {
+      "n": 614,
+      "mean_ret": 0.5548122334989759,
+      "median_ret": -2.736000181667375,
+      "mean_excess": -0.6175683618780791,
+      "win_rate": 0.32084690553745926
+     },
+     "high": {
+      "n": 1332,
+      "mean_ret": 1.3562296826968463,
+      "median_ret": -2.4649451846416257,
+      "mean_excess": 0.09279964304958849,
+      "win_rate": 0.34534534534534533
+     },
+     "top_minus_bottom_ret": 0.687253581154126,
+     "top_minus_bottom_excess": 0.7768505714563088
+    },
+    "val": {
+     "low": {
+      "n": 200,
+      "mean_ret": 0.1619848717662348,
+      "median_ret": -2.5625106771351938,
+      "mean_excess": -0.5885132229740675,
+      "win_rate": 0.375
+     },
+     "mid": {
+      "n": 815,
+      "mean_ret": 1.746221968313571,
+      "median_ret": -1.7472667400299957,
+      "mean_excess": -0.05813823415127824,
+      "win_rate": 0.38282208588957056
+     },
+     "high": {
+      "n": 1621,
+      "mean_ret": 0.5226676231708345,
+      "median_ret": -2.4193692218070217,
+      "mean_excess": -0.965358815937011,
+      "win_rate": 0.32264034546576187
+     },
+     "top_minus_bottom_ret": 0.3606827514045997,
+     "top_minus_bottom_excess": -0.3768455929629435
+    },
+    "train": {
+     "low": {
+      "n": 203,
+      "mean_ret": -0.1813655351850462,
+      "median_ret": -2.611077183393107,
+      "mean_excess": -0.8753803934525616,
+      "win_rate": 0.29064039408866993
+     },
+     "mid": {
+      "n": 699,
+      "mean_ret": 0.37969378901024203,
+      "median_ret": -2.5131413048237294,
+      "mean_excess": -0.7212070980501477,
+      "win_rate": 0.3147353361945637
+     },
+     "high": {
+      "n": 1371,
+      "mean_ret": 1.097720933734449,
+      "median_ret": -2.121930856048726,
+      "mean_excess": -0.295435300057912,
+      "win_rate": 0.3574033552151714
+     },
+     "top_minus_bottom_ret": 1.2790864689194952,
+     "top_minus_bottom_excess": 0.5799450933946495
+    },
+    "test": {
+     "low": {
+      "n": 47,
+      "mean_ret": -0.9463552453530323,
+      "median_ret": -2.671982225156455,
+      "mean_excess": -0.5995233855941359,
+      "win_rate": 0.2553191489361702
+     },
+     "mid": {
+      "n": 148,
+      "mean_ret": -1.9686311255703817,
+      "median_ret": -3.345822070872856,
+      "mean_excess": -2.3810679040741363,
+      "win_rate": 0.19594594594594594
+     },
+     "high": {
+      "n": 299,
+      "mean_ret": -0.22120638030982592,
+      "median_ret": -2.9341126760468073,
+      "mean_excess": -0.7378323465643865,
+      "win_rate": 0.3377926421404682
+     },
+     "top_minus_bottom_ret": 0.7251488650432063,
+     "top_minus_bottom_excess": -0.13830896097025058
+    },
+    "pooled_crisis_val_train": {
+     "low": {
+      "n": 555,
+      "mean_ret": 0.1752506993606775,
+      "median_ret": -2.6017603673559986,
+      "mean_excess": -0.719604694745054,
+      "win_rate": 0.33693693693693694
+     },
+     "mid": {
+      "n": 2128,
+      "mean_ret": 0.9535862660066217,
+      "median_ret": -2.3843827021986397,
+      "mean_excess": -0.4373559194377283,
+      "win_rate": 0.3425751879699248
+     },
+     "high": {
+      "n": 4324,
+      "mean_ret": 0.9617755676831755,
+      "median_ret": -2.35595042633,
+      "mean_excess": -0.42698411481758564,
+      "win_rate": 0.3406567992599445
+     },
+     "top_minus_bottom_ret": 0.786524868322498,
+     "top_minus_bottom_excess": 0.2926205799274683
+    }
+   },
+   "F3_DD25_stock": {
+    "crisis": {
+     "low": {
+      "n": 1353,
+      "mean_ret": 1.011130356681362,
+      "median_ret": -2.4617230197682805,
+      "mean_excess": -0.08986499395618484,
+      "win_rate": 0.3473762010347376
+     },
+     "mid": {
+      "n": 347,
+      "mean_ret": 1.3018843996592453,
+      "median_ret": -2.236161832880068,
+      "mean_excess": 0.02113075632324751,
+      "win_rate": 0.3371757925072046
+     },
+     "high": {
+      "n": 402,
+      "mean_ret": 0.7769434772213861,
+      "median_ret": -3.139903507388475,
+      "mean_excess": -0.9024351067249978,
+      "win_rate": 0.30597014925373134
+     },
+     "top_minus_bottom_ret": -0.23418687945997596,
+     "top_minus_bottom_excess": -0.812570112768813
+    },
+    "val": {
+     "low": {
+      "n": 1748,
+      "mean_ret": 0.620599015524915,
+      "median_ret": -2.389313802762294,
+      "mean_excess": -0.7625307674863376,
+      "win_rate": 0.33695652173913043
+     },
+     "mid": {
+      "n": 500,
+      "mean_ret": 1.2460331920098524,
+      "median_ret": -2.0550789234177858,
+      "mean_excess": -0.6624271082787561,
+      "win_rate": 0.368
+     },
+     "high": {
+      "n": 388,
+      "mean_ret": 1.5334753106862171,
+      "median_ret": -2.034070122598491,
+      "mean_excess": -0.1696252844239788,
+      "win_rate": 0.35309278350515466
+     },
+     "top_minus_bottom_ret": 0.9128762951613021,
+     "top_minus_bottom_excess": 0.5929054830623588
+    },
+    "train": {
+     "low": {
+      "n": 1448,
+      "mean_ret": 0.36427854539518595,
+      "median_ret": -2.663459732894652,
+      "mean_excess": -0.5792897476272771,
+      "win_rate": 0.31215469613259667
+     },
+     "mid": {
+      "n": 444,
+      "mean_ret": 1.2107373758848716,
+      "median_ret": -1.852901269323587,
+      "mean_excess": -0.3061124761986437,
+      "win_rate": 0.3761261261261261
+     },
+     "high": {
+      "n": 381,
+      "mean_ret": 1.7546494131244401,
+      "median_ret": -1.562204504539333,
+      "mean_excess": -0.29433670286305913,
+      "win_rate": 0.3937007874015748
+     },
+     "top_minus_bottom_ret": 1.3903708677292541,
+     "top_minus_bottom_excess": 0.284953044764218
+    },
+    "test": {
+     "low": {
+      "n": 315,
+      "mean_ret": -0.9712390556948659,
+      "median_ret": -2.9462937020460434,
+      "mean_excess": -1.4307516250944579,
+      "win_rate": 0.29523809523809524
+     },
+     "mid": {
+      "n": 94,
+      "mean_ret": -0.5861045892867829,
+      "median_ret": -3.2448197763317754,
+      "mean_excess": -1.1004904101862876,
+      "win_rate": 0.3191489361702128
+     },
+     "high": {
+      "n": 85,
+      "mean_ret": -0.4816785516683135,
+      "median_ret": -3.0033670658312306,
+      "mean_excess": -0.5535842363103873,
+      "win_rate": 0.2235294117647059
+     },
+     "top_minus_bottom_ret": 0.4895605040265524,
+     "top_minus_bottom_excess": 0.8771673887840705
+    },
+    "pooled_crisis_val_train": {
+     "low": {
+      "n": 4549,
+      "mean_ret": 0.655164164752619,
+      "median_ret": -2.476424984557879,
+      "mean_excess": -0.5041333640257493,
+      "win_rate": 0.3321609144867004
+     },
+     "mid": {
+      "n": 1291,
+      "mean_ret": 1.2489061793799905,
+      "median_ret": -2.0507403063270924,
+      "mean_excess": -0.35615423789884504,
+      "win_rate": 0.3625096824167312
+     },
+     "high": {
+      "n": 1171,
+      "mean_ret": 1.3457225660031265,
+      "median_ret": -2.3274709651313508,
+      "mean_excess": -0.4617726789502805,
+      "win_rate": 0.35012809564474806
+     },
+     "top_minus_bottom_ret": 0.6905584012505075,
+     "top_minus_bottom_excess": 0.04236068507546875
+    }
+   },
+   "F4_DD25_mkt": {
+    "crisis": {
+     "0-2": {
+      "n": 152,
+      "mean_ret": 3.7869623290950156,
+      "median_ret": -1.1615421521428637,
+      "mean_excess": 0.2512597610527558,
+      "win_rate": 0.47368421052631576
+     },
+     "3-4": {
+      "n": 768,
+      "mean_ret": 0.5808315036888295,
+      "median_ret": -2.342205145885462,
+      "mean_excess": 0.24372487824362787,
+      "win_rate": 0.3307291666666667
+     },
+     "5+": {
+      "n": 1182,
+      "mean_ret": 0.939465032368168,
+      "median_ret": -2.866712404717359,
+      "mean_excess": -0.5942521721261637,
+      "win_rate": 0.3248730964467005
+     },
+     "top_minus_bottom_ret": -2.8474972967268477,
+     "top_minus_bottom_excess": -0.8455119331789195
+    },
+    "val": {
+     "0-2": {
+      "n": 249,
+      "mean_ret": 0.5306867525251118,
+      "median_ret": -2.3274709651313508,
+      "mean_excess": -0.7457721465146848,
+      "win_rate": 0.3333333333333333
+     },
+     "3-4": {
+      "n": 808,
+      "mean_ret": 0.24733659362546376,
+      "median_ret": -3.1890402926981585,
+      "mean_excess": -0.7538341386192506,
+      "win_rate": 0.2933168316831683
+     },
+     "5+": {
+      "n": 1579,
+      "mean_ret": 1.2481463753392035,
+      "median_ret": -1.855305002563501,
+      "mean_excess": -0.5922335006811202,
+      "win_rate": 0.3736542115262825
+     },
+     "top_minus_bottom_ret": 0.7174596228140917,
+     "top_minus_bottom_excess": 0.15353864583356458
+    },
+    "train": {
+     "0-2": {
+      "n": 106,
+      "mean_ret": -1.0317297479056162,
+      "median_ret": -3.0057489290452377,
+      "mean_excess": -2.799324432386073,
+      "win_rate": 0.2830188679245283
+     },
+     "3-4": {
+      "n": 659,
+      "mean_ret": 1.6238588095961466,
+      "median_ret": -2.0449874940896007,
+      "mean_excess": -0.33999934669472637,
+      "win_rate": 0.3566009104704097
+     },
+     "5+": {
+      "n": 1508,
+      "mean_ret": 0.5124698625859805,
+      "median_ret": -2.3953408790613526,
+      "mean_excess": -0.3753844950149685,
+      "win_rate": 0.33421750663129973
+     },
+     "top_minus_bottom_ret": 1.5441996104915967,
+     "top_minus_bottom_excess": 2.4239399373711046
+    },
+    "test": {
+     "0-2": {
+      "n": 0,
+      "mean_ret": null,
+      "median_ret": null,
+      "mean_excess": null,
+      "win_rate": null
+     },
+     "3-4": {
+      "n": 63,
+      "mean_ret": -0.2933745472396255,
+      "median_ret": -3.641137053140986,
+      "mean_excess": -1.5714676070368836,
+      "win_rate": 0.2857142857142857
+     },
+     "5+": {
+      "n": 431,
+      "mean_ret": -0.8897777595186788,
+      "median_ret": -2.9462937020460434,
+      "mean_excess": -1.1651625552327713,
+      "win_rate": 0.2877030162412993
+     },
+     "top_minus_bottom_ret": null,
+     "top_minus_bottom_excess": null
+    },
+    "pooled_crisis_val_train": {
+     "0-2": {
+      "n": 507,
+      "mean_ret": 1.1802680909727807,
+      "median_ret": -2.2511838431416686,
+      "mean_excess": -0.8762015199902593,
+      "win_rate": 0.36489151873767256
+     },
+     "3-4": {
+      "n": 2235,
+      "mean_ret": 0.7678073906068259,
+      "median_ret": -2.577668654345433,
+      "mean_excess": -0.28902767202911545,
+      "win_rate": 0.32483221476510066
+     },
+     "5+": {
+      "n": 4269,
+      "mean_ret": 0.9028051880298512,
+      "median_ret": -2.30669775977429,
+      "mean_excess": -0.5161917506467993,
+      "win_rate": 0.3462169126259077
+     },
+     "top_minus_bottom_ret": -0.2774629029429295,
+     "top_minus_bottom_excess": 0.36000976934345996
+    }
+   }
+  }
+ },
+ "verdicts": {
+  "F1_RVOL_wk": {
+   "hypothesised_sign_of_top_minus_bottom": 1,
+   "per_period_diff_ret": {
+    "crisis": -1.0067600022120133,
+    "val": -0.5057187682031479,
+    "train": 0.44431183738314584,
+    "test": 0.5671333713073908
+   },
+   "cond1_sign_all_periods": false,
+   "bootstrap": {
+    "lo": -0.9669180647049495,
+    "hi": 0.37276907768626055,
+    "n_blocks": 879,
+    "valid_resamples": 2000,
+    "point": -0.30842660202395067,
+    "excludes_0": false
+   },
+   "cond2_ci_excludes_0_with_hyp_sign": false,
+   "pooled_excess_diff": -0.006311559072836814,
+   "cond3_excess_sign": false,
+   "verdict": "FAIL",
+   "rule1_TIER_descriptive": {
+    "per_period_diff_ret": {
+     "crisis": -1.383111982965391,
+     "val": -1.0088975567330558,
+     "train": 0.4512764090257282,
+     "test": 0.8991209723447381
+    },
+    "bootstrap": {
+     "lo": -1.2846089882665102,
+     "hi": 0.07327981588077173,
+     "n_blocks": 876,
+     "valid_resamples": 2000,
+     "point": -0.5747950690262564,
+     "excludes_0": false
+    },
+    "pooled_excess_diff": -0.18457321821895795
+   },
+   "rule2_E821_descriptive": {
+    "per_period_diff_ret": {
+     "crisis": 0.6892473165259694,
+     "val": 0.4286965501977217,
+     "train": 0.15418319332297048,
+     "test": -1.8655942092556406
+    },
+    "bootstrap": {
+     "lo": -0.9939729441907681,
+     "hi": 2.0660885064429055,
+     "n_blocks": 734,
+     "valid_resamples": 2000,
+     "point": 0.4354676900250024,
+     "excludes_0": false
+    },
+    "pooled_excess_diff": 0.7336212135532718
+   }
+  },
+  "F2_UD20": {
+   "hypothesised_sign_of_top_minus_bottom": 1,
+   "per_period_diff_ret": {
+    "crisis": -0.00700865068119827,
+    "val": -0.36363650001714554,
+    "train": 0.06415502069806744,
+    "test": 0.2160357232777996
+   },
+   "cond1_sign_all_periods": false,
+   "bootstrap": {
+    "lo": -0.7625190550990901,
+    "hi": 0.5529475341785338,
+    "n_blocks": 879,
+    "valid_resamples": 2000,
+    "point": -0.11113578257627588,
+    "excludes_0": false
+   },
+   "cond2_ci_excludes_0_with_hyp_sign": false,
+   "pooled_excess_diff": -0.042846058444585056,
+   "cond3_excess_sign": false,
+   "verdict": "FAIL",
+   "rule1_TIER_descriptive": {
+    "per_period_diff_ret": {
+     "crisis": -0.3382661523655375,
+     "val": -0.24895032754823343,
+     "train": 0.02655944590012238,
+     "test": 0.4044306822375619
+    },
+    "bootstrap": {
+     "lo": -0.799029714522662,
+     "hi": 0.4882946387129053,
+     "n_blocks": 876,
+     "valid_resamples": 2000,
+     "point": -0.15862352372157884,
+     "excludes_0": false
+    },
+    "pooled_excess_diff": -0.07711936527482244
+   },
+   "rule2_E821_descriptive": {
+    "per_period_diff_ret": {
+     "crisis": 0.687253581154126,
+     "val": 0.3606827514045997,
+     "train": 1.2790864689194952,
+     "test": 0.7251488650432063
+    },
+    "bootstrap": {
+     "lo": -0.6227315943710465,
+     "hi": 2.254503645701867,
+     "n_blocks": 733,
+     "valid_resamples": 2000,
+     "point": 0.786524868322498,
+     "excludes_0": false
+    },
+    "pooled_excess_diff": 0.2926205799274683
+   }
+  },
+  "F3_DD25_stock": {
+   "hypothesised_sign_of_top_minus_bottom": -1,
+   "per_period_diff_ret": {
+    "crisis": -1.4780894807889642,
+    "val": 0.40543020760413184,
+    "train": 1.0611268531066733,
+    "test": 1.5185020998008736
+   },
+   "cond1_sign_all_periods": false,
+   "bootstrap": {
+    "lo": -0.45635971502851347,
+    "hi": 0.6091527639401704,
+    "n_blocks": 879,
+    "valid_resamples": 2000,
+    "point": 0.08604650222463284,
+    "excludes_0": false
+   },
+   "cond2_ci_excludes_0_with_hyp_sign": false,
+   "pooled_excess_diff": 0.20038123935100985,
+   "cond3_excess_sign": false,
+   "verdict": "FAIL",
+   "rule1_TIER_descriptive": {
+    "per_period_diff_ret": {
+     "crisis": -1.851704695139507,
+     "val": 0.1814390249387563,
+     "train": 0.956102461271033,
+     "test": 1.5863791844098656
+    },
+    "bootstrap": {
+     "lo": -0.6737629511354728,
+     "hi": 0.43588629213977087,
+     "n_blocks": 876,
+     "valid_resamples": 2000,
+     "point": -0.11316379072599902,
+     "excludes_0": false
+    },
+    "pooled_excess_diff": 0.20116496110734275
+   },
+   "rule2_E821_descriptive": {
+    "per_period_diff_ret": {
+     "crisis": -0.23418687945997596,
+     "val": 0.9128762951613021,
+     "train": 1.3903708677292541,
+     "test": 0.4895605040265524
+    },
+    "bootstrap": {
+     "lo": -0.5703200498324955,
+     "hi": 1.9670791727708883,
+     "n_blocks": 734,
+     "valid_resamples": 2000,
+     "point": 0.6905584012505075,
+     "excludes_0": false
+    },
+    "pooled_excess_diff": 0.04236068507546875
+   }
+  },
+  "F4_DD25_mkt": {
+   "hypothesised_sign_of_top_minus_bottom": -1,
+   "per_period_diff_ret": {
+    "crisis": -0.7264076243912858,
+    "val": 0.5827672975180455,
+    "train": 1.4018632714258699,
+    "test": null
+   },
+   "cond1_sign_all_periods": false,
+   "bootstrap": {
+    "lo": -0.7316876299608639,
+    "hi": 1.3459789201892705,
+    "n_blocks": 879,
+    "valid_resamples": 2000,
+    "point": 0.3386489650832828,
+    "excludes_0": false
+   },
+   "cond2_ci_excludes_0_with_hyp_sign": false,
+   "pooled_excess_diff": 0.4610009565917582,
+   "cond3_excess_sign": false,
+   "verdict": "FAIL",
+   "rule1_TIER_descriptive": {
+    "per_period_diff_ret": {
+     "crisis": 0.09465887097646863,
+     "val": 0.5212974525159904,
+     "train": 1.2733184241813145,
+     "test": null
+    },
+    "bootstrap": {
+     "lo": -0.48223526859615745,
+     "hi": 1.5094716711926266,
+     "n_blocks": 876,
+     "valid_resamples": 2000,
+     "point": 0.514763756238018,
+     "excludes_0": false
+    },
+    "pooled_excess_diff": 0.47330664842091963
+   },
+   "rule2_E821_descriptive": {
+    "per_period_diff_ret": {
+     "crisis": -2.8474972967268477,
+     "val": 0.7174596228140917,
+     "train": 1.5441996104915967,
+     "test": null
+    },
+    "bootstrap": {
+     "lo": -2.246016750246464,
+     "hi": 1.9270576611886359,
+     "n_blocks": 734,
+     "valid_resamples": 2000,
+     "point": -0.2774629029429295,
+     "excludes_0": false
+    },
+    "pooled_excess_diff": 0.36000976934345996
+   }
+  }
+ }
+}
