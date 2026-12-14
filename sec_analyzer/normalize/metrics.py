@@ -20,7 +20,7 @@ import math
 from datetime import datetime
 from typing import Dict, Optional
 
-from sec_analyzer.normalize.normalizer import to_annual_series, to_quarterly_series
+from sec_analyzer.normalize.normalizer import da_annual_series, to_annual_series, to_quarterly_series
 
 logger = logging.getLogger(__name__)
 
@@ -402,7 +402,7 @@ def compute_metrics(normalized: dict, ratios: list, price: Optional[float]) -> d
     # latest_fundamental_fy anchoring is intentionally left unchanged) -- the
     # EV multiples are additive and simply read at latest_fundamental_fy.
     operating_income_series = to_annual_series(normalized, "OperatingIncome")
-    depreciation_series = to_annual_series(normalized, "Depreciation")
+    depreciation_series = da_annual_series(normalized)
 
     all_series = (
         shares_series, eps_series, ltd_series, ltdc_series, cash_series,
@@ -509,8 +509,10 @@ def compute_metrics(normalized: dict, ratios: list, price: Optional[float]) -> d
     # Enterprise-value earnings multiples (EV/EBIT, EV/EBITDA). EV = market cap
     # + net debt (net debt treated as 0.0 -> unlevered EV = market cap when it
     # can't be derived, mirroring multiples_history's ev_sales degradation).
-    # EBIT = OperatingIncome; EBITDA = EBIT + D&A (both concepts required, no
-    # zero-fill). Multiples only defined for a strictly positive denominator.
+    # EBIT = OperatingIncome; EBITDA = EBIT + D&A (both required, no
+    # zero-fill), with D&A from da_annual_series: bare-"Depreciation" filers get
+    # their separately reported intangible amortization added (SPEC.md Sec.34).
+    # Multiples only defined for a strictly positive denominator.
     operating_income = operating_income_series.get(latest_fundamental_fy)
     depreciation = depreciation_series.get(latest_fundamental_fy)
     ebitda = (

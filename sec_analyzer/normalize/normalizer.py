@@ -29,6 +29,7 @@ with whatever subset of concepts *is* available.
 """
 
 import logging
+import math
 from collections import OrderedDict
 from datetime import datetime
 from typing import Dict, List, Optional, Tuple
@@ -864,6 +865,46 @@ def to_annual_series(normalized: dict, concept: str) -> Dict[int, float]:
         if fy is not None and value is not None:
             series[fy] = value
     return series
+
+
+def da_annual_series(normalized: dict) -> Dict[int, float]:
+    """Return ``{fiscal_year: D&A}`` for EBITDA, completing PP&E-only D&A.
+
+    Starts from the annual ``Depreciation`` records. When a year's winning
+    tag is the bare ``Depreciation`` tag (PP&E depreciation only), the
+    separately reported ``AmortizationOfIntangibles`` for that year is added
+    (when finite and > 0). A combined tag (``DepreciationAndAmortization`` etc.)
+    or a record with a missing/unknown tag is returned unchanged, so
+    amortization is never double counted. A year without a ``Depreciation``
+    record is absent: amortization alone never creates a D&A year.
+
+    Example: Broadcom FY2025 reports ``Depreciation`` 0.574B and
+    ``AmortizationOfIntangibleAssets`` 8.062B, so D&A = 8.636B and EBITDA =
+    25.484B + 8.636B = 34.12B (not 26.058B). See SPEC.md Sec.34.
+
+    Never raises; returns ``{}`` on unexpected data.
+    """
+    try:
+        records = ((normalized or {}).get("annual") or {}).get("Depreciation")
+        if not records:
+            return {}
+        amort = to_annual_series(normalized, "AmortizationOfIntangibles")
+        series: Dict[int, float] = {}
+        for record in records:
+            fy = record.get("fy")
+            value = record.get("value")
+            if fy is None or value is None:
+                continue
+            da = value
+            if record.get("tag") == "Depreciation":
+                extra = amort.get(fy)
+                if isinstance(extra, (int, float)) and math.isfinite(extra) and extra > 0:
+                    da = value + extra
+            series[fy] = da
+        return series
+    except Exception:  # noqa: BLE001 - helper must never raise
+        logger.warning("da_annual_series: unexpected error; returning empty series.", exc_info=True)
+        return {}
 
 
 def latest_annual_value(normalized: dict, concept: str) -> Optional[float]:

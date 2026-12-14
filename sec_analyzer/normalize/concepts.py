@@ -137,6 +137,14 @@ CONCEPTS: Dict[str, List[str]] = {
         "DepreciationAndAmortization",
         "Depreciation",
     ],
+    # Intangible-asset amortization reported on its own line. Only used to
+    # complete EBITDA when the filer's D&A is the bare PP&E-only
+    # ``Depreciation`` tag (see ``normalizer.da_annual_series``, SPEC.md
+    # Sec.34); never added on top of a combined D&A tag.
+    "AmortizationOfIntangibles": [
+        "AmortizationOfIntangibleAssets",
+        "AmortizationOfAcquiredIntangibleAssets",
+    ],
     "GainOnSaleRealEstate": [
         "GainLossOnSaleOfProperties",
         "GainsLossesOnSalesOfInvestmentRealEstate",
@@ -200,10 +208,21 @@ FLOW_CONCEPTS = {
     "Revenue", "NetIncome", "OperatingCashFlow",
     "GrossProfit", "OperatingIncome", "CapEx", "DividendsPaid",
     "EPS", "SharesOutstanding", "Buyback", "RnD", "SBC", "Depreciation",
+    "AmortizationOfIntangibles",
     "GainOnSaleRealEstate", "RealEstateImpairment",
     "SellingGeneralAndAdministrativeExpense",
     "NetRevenue", "InterestIncome", "NoninterestIncome",
 }
+
+#: ``Depreciation`` fallback tags that already INCLUDE amortization. A
+#: ``Depreciation`` record whose winning tag is NOT in this set (i.e. the bare
+#: ``Depreciation`` tag, PP&E only) needs the separately reported intangible
+#: amortization added to form EBITDA D&A (SPEC.md Sec.34).
+DA_COMBINED_TAGS = frozenset({
+    "DepreciationDepletionAndAmortization",
+    "DepreciationAmortizationAndAccretionNet",
+    "DepreciationAndAmortization",
+})
 
 #: Concepts that are a point-in-time snapshot (only ``end`` is meaningful).
 #: Balance-sheet line items fall in this bucket. Defined as "everything in

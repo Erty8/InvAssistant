@@ -14,7 +14,7 @@ from typing import Dict, List, Optional
 
 import pandas as pd
 
-from sec_analyzer.normalize.normalizer import to_annual_series
+from sec_analyzer.normalize.normalizer import da_annual_series, to_annual_series
 
 logger = logging.getLogger(__name__)
 
@@ -96,7 +96,10 @@ def multiples_history(normalized: dict, price_df: Optional[pd.DataFrame]) -> Lis
       ``operating_income_fy > 0`` and ``shares_fy`` is present) and
       ``ev_ebitda = ev_fy / ebitda_fy`` (``None`` unless ``ebitda_fy > 0`` and
       ``shares_fy`` is present), where ``ebitda_fy = OperatingIncome_fy +
-      Depreciation_fy`` (both concepts required, no zero-fill). Enterprise-value
+      DA_fy`` (both required, no zero-fill), where ``DA_fy`` is
+      ``normalizer.da_annual_series`` -- ``Depreciation`` completed with
+      intangible amortization when the filer tags only bare PP&E
+      ``Depreciation`` (SPEC.md Sec.34). Enterprise-value
       earnings multiples -- capital-structure-neutral, unlike ``pe`` (SPEC.md
       Sec.6). Share the same ``ev_fy`` as ``ev_sales``.
     * ``pffo = fy_price * shares_fy / ffo_fy`` (``None`` unless
@@ -139,6 +142,7 @@ def _multiples_history(normalized: dict, price_df: Optional[pd.DataFrame]) -> Li
     cash_series = to_annual_series(normalized, "Cash")
     net_income_series = to_annual_series(normalized, "NetIncome")
     depreciation_series = to_annual_series(normalized, "Depreciation")
+    da_series = da_annual_series(normalized)
     operating_income_series = to_annual_series(normalized, "OperatingIncome")
     gain_re_series = to_annual_series(normalized, "GainOnSaleRealEstate")
     impair_re_series = to_annual_series(normalized, "RealEstateImpairment")
@@ -206,10 +210,11 @@ def _multiples_history(normalized: dict, price_df: Optional[pd.DataFrame]) -> Li
             if ev_fy is not None and operating_income is not None and operating_income > 0
             else None
         )
+        da_fy = da_series.get(fy)
         ebitda = (
             None
-            if operating_income is None or depreciation is None
-            else operating_income + depreciation
+            if operating_income is None or da_fy is None
+            else operating_income + da_fy
         )
         ev_ebitda = (
             ev_fy / ebitda

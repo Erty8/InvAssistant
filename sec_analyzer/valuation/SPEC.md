@@ -364,10 +364,12 @@ cover it). Then:
   `ev_fy = fy_price * shares_fy + net_debt_fy` (the SAME `net_debt_fy` as
   `ev_sales`, same `0.0` degradation) and `ebit_fy = OperatingIncome_fy`.
 - `ev_ebitda = ev_fy / ebitda_fy` (`ebitda_fy > 0` and shares else None), where
-  `ebitda_fy = OperatingIncome_fy + Depreciation_fy` (BOTH concepts must be
-  present for the fy, else None — no zero-fill, unlike net debt). `Depreciation`
-  is the same D&A concept the REIT FFO proxy uses (`DepreciationDepletionAnd
-  Amortization` family). These two are EV/EBIT(DA) — enterprise-value earnings
+  `ebitda_fy = OperatingIncome_fy + DA_fy` (BOTH must be present for the fy,
+  else None — no zero-fill, unlike net debt). `DA_fy` is
+  `normalizer.da_annual_series`: the `Depreciation` concept (`DepreciationDepletionAnd
+  Amortization` family), plus intangible amortization when that fy's
+  `Depreciation` figure came from the bare PP&E-only `Depreciation` tag — see
+  Sec.34 (amended there). These two are EV/EBIT(DA) — enterprise-value earnings
   multiples that, unlike P/E, are capital-structure-neutral (numerator adds net
   debt, denominator is pre-interest), so they compare a leveraged filer against
   its own history and against peers without the leverage distortion P/E carries
@@ -5728,3 +5730,105 @@ carries announcement as well as effective dates, and restatements already
 locate the split). The Sec.29 "known gaps" bullet on dimensional-only
 filers is superseded for filers that report a non-dimensional balance-sheet
 count or EPS; a filer with neither stays undetected.
+
+
+## 34. EBITDA includes intangible amortization (WP18) — `normalize/concepts.py`, `normalizer.da_annual_series`
+
+Amends Sec.6 (`ebitda_fy`) and every consumer of `metrics["ebitda"]`.
+EBITDA was `OperatingIncome + Depreciation`. The `Depreciation` concept
+prefers the combined D&A tags, but some filers tag only PP&E depreciation
+(the bare `Depreciation` tag) and report acquired-intangible amortization
+separately. Their EBITDA left out the amortization. Broadcom FY2025:
+`OperatingIncome` $25.484B + `Depreciation` $0.574B = $26.06B, while
+`AmortizationOfIntangibleAssets` = $8.062B (cost of revenue $6.031B + opex
+$2.031B). EV/EBITDA read 66.7× instead of ~51×, and EV/EBITDA is Broadcom's
+PRIMARY multiple because the leverage gate marks it leveraged.
+
+### 34a. Concepts
+
+- New flow concept `AmortizationOfIntangibles = [AmortizationOfIntangibleAssets,
+  AmortizationOfAcquiredIntangibleAssets]`.
+- `concepts.DA_COMBINED_TAGS` = the `Depreciation` fallback tags that already
+  include amortization: `DepreciationDepletionAndAmortization`,
+  `DepreciationAmortizationAndAccretionNet`, `DepreciationAndAmortization`.
+- The `Depreciation` concept itself is unchanged.
+
+### 34b. `da_annual_series(normalized) -> {fy: D&A}`
+
+For each fiscal year with an annual `Depreciation` record:
+
+- winning tag is the bare `Depreciation` tag → `D&A = Depreciation_fy +
+  AmortizationOfIntangibles_fy`. The amortization counts only when it is a
+  finite number > 0; otherwise it counts as 0.
+- any other tag (a `DA_COMBINED_TAGS` member, or no tag recorded) →
+  `D&A = Depreciation_fy`. Amortization is never added on top of a combined
+  tag, so it is never counted twice.
+
+A year without a `Depreciation` record has no D&A. Amortization alone never
+creates one, so the Sec.6 "both required, no zero-fill" rule is unchanged.
+Tags merge per period (Sec.32), so the add-on is decided year by year: a
+filer that switched from the combined tag to the bare tag gets amortization
+added only in the bare-tag years.
+
+### 34c. Consumers
+
+| Consumer | Input | Why |
+|---|---|---|
+| `multiples_history` `ev_ebitda` (Sec.6) | D&A | EBITDA by definition |
+| `metrics["ebitda"]` → `ev_ebitda`, current EV/EBITDA percentile | D&A | same |
+| Leverage gate `net_debt_to_ebitda` (Sec.10) | D&A (via `metrics["ebitda"]`) | debt capacity is measured on cash earnings before all non-cash D&A |
+| LBO floor (`lbo.lbo_implied_floor_per_share`) | D&A (via `metrics["ebitda"]`) | entry/exit EV = multiple × EBITDA, with the multiple computed on the same EBITDA |
+| EV/EBITDA fy-mismatch fallback (`engine`, current multiples) | D&A | same multiple |
+| REIT FFO proxy (`_select_latest_ffo`, `pffo`) | `Depreciation` only | the Nareit add-back is real-estate depreciation; corporate intangible amortization is out of scope here |
+| Capex-heavy maintenance-CapEx proxy | `Depreciation` only | maintenance CapEx replaces PP&E. Acquired-intangible amortization is not a reinvestment need |
+| Beneish DEPI (`distress`) | `Depreciation` only | DEPI is defined on PP&E depreciation |
+| Funding screener EBITDA (`screener/funding.py`, TTM) | unchanged | it has its own spec (FUNDING_SPEC.md); open follow-up |
+
+### 34d. What moves
+
+Only filers whose winning `Depreciation` tag is the bare tag AND that report
+`AmortizationOfIntangibleAssets` change. Their EBITDA rises, so EV/EBITDA
+(current and history) and net debt / EBITDA fall. The leverage gate can turn
+off for a filer whose ratio drops below 1.0×. Filers on a combined D&A tag
+(Coca-Cola, NVIDIA) are unchanged. Measured before/after on identical cached
+inputs: see 34e.
+
+### 34e. Measured effect (cached raw data, 2026-12-14)
+
+Same cached companyfacts, DB copy and price cache before and after.
+
+| Filer | EBITDA | EV/EBITDA | EV/EBITDA pct | Net debt / EBITDA | Verdict |
+|---|---|---|---|---|---|
+| Broadcom (FY2025) | $26.06B → $34.12B | 66.7× → 50.9× | 88.9 → 90.0 | 1.88 → 1.43 (still leveraged) | EXPENSIVE → EXPENSIVE |
+| Alphabet | $150.2B (unchanged) | 22.3× | 80.0 | 0.12 | EXPENSIVE |
+| Coca-Cola, NVIDIA (combined tag) | unchanged | unchanged | unchanged | unchanged | unchanged |
+
+The percentile barely moves because Broadcom's history moves with it:
+FY2024 60.6× → 36.5×, FY2017–2019 roughly halve.
+
+Calibration basket (28 default names + AVGO, ORCL): the median FV/price is
+0.8045 → 0.8049, buckets 14/4/10 unchanged, and no method changes. Every
+per-ticker change (≤ 0.004) is price drift between the two runs. EBITDA feeds
+the multiples signal, the leverage gate and the LBO floor, not the DCF
+headline.
+
+### Known gaps
+
+- A year whose filer tagged neither a combined D&A tag nor
+  `AmortizationOfIntangibleAssets` keeps depreciation-only EBITDA, so its
+  history EV/EBITDA is too high. Broadcom tagged no intangible amortization in
+  its FY2020–2022 10-Ks; those three history years are still on the old
+  basis.
+- Alphabet tags only `Depreciation`, and its `AmortizationOfIntangibleAssets`
+  appears only in 10-Qs (2025–2026, ~$0.5B a year), never as a 10-K annual
+  figure, so its EBITDA is unchanged. At under 0.5% of EBITDA the omission is
+  negligible.
+- The funding screener's TTM EBITDA (`screener/funding.py`) still uses the
+  `Depreciation` concept alone.
+
+### Scope
+
+In: `normalize/concepts.py`, `normalize/normalizer.py` (`da_annual_series`),
+`normalize/metrics.py`, `valuation/multiples.py`, `valuation/engine.py`
+(EV/EBITDA fallback). No new dependency. The `Depreciation` concept and its
+non-EBITDA consumers are unchanged.

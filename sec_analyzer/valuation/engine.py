@@ -22,7 +22,7 @@ from typing import Dict, List, Optional, Union
 
 from sec_analyzer.config import Config
 from sec_analyzer.normalize.metrics import resolve_fundamental_fy
-from sec_analyzer.normalize.normalizer import to_annual_series
+from sec_analyzer.normalize.normalizer import da_annual_series, to_annual_series
 from sec_analyzer.valuation import (
     cyclical, damodaran, dcf, distress, lbo, multiples, precedent_transactions, reverse_dcf,
     revenue_dcf, sanity, sector, sensitivity, triangulate,
@@ -3913,7 +3913,9 @@ def _derive_current_multiples(
 
         if current["ev_ebitda"] is None:
             oi_series = to_annual_series(normalized, "OperatingIncome")
-            dep_series = to_annual_series(normalized, "Depreciation")
+            # D&A completed with intangible amortization for bare-"Depreciation"
+            # filers (SPEC.md Sec.34), same basis as metrics["ebitda"].
+            dep_series = da_annual_series(normalized)
             for fy in sorted(set(oi_series) & set(dep_series), reverse=True):
                 oi, dep = oi_series.get(fy), dep_series.get(fy)
                 if oi is not None and dep is not None and oi + dep > 0:
