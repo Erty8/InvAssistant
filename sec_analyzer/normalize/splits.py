@@ -1,4 +1,4 @@
-"""Stock-split detection and share-basis normalization (SPEC.md Sec.29).
+"""Stock-split detection and share-basis normalization (SPEC.md Sec.29, Sec.33).
 
 SEC companyfacts keeps every filing's own figures. After a stock split, new
 filings restate their comparative periods onto the post-split basis, but
@@ -20,6 +20,13 @@ never rewrites past periods, so it cannot be mistaken for a split. Every
 detected event needs at least :data:`_MIN_CORROBORATING_PERIODS` restated
 periods.
 
+Sec.33 (multi-class filers such as Alphabet, whose non-dimensional weighted-
+average tags are missing for the split year) adds the balance-sheet
+``CommonStockSharesOutstanding`` as a share-count source and the restated
+EPS (``EarningsPerShareDiluted``/``Basic``) as corroborating evidence. An
+event still needs at least two distinct restated periods, and at least one
+of them must be a share-count period: EPS alone never proves a split.
+
 Pure and deterministic: no network, no I/O, never raises.
 """
 
@@ -35,7 +42,26 @@ logger = logging.getLogger(__name__)
 _DETECTION_TAGS = (
     "WeightedAverageNumberOfDilutedSharesOutstanding",
     "WeightedAverageNumberOfSharesOutstandingBasic",
+    # SPEC Sec.33a: balance-sheet count (an instant, so its period key is
+    # ``(tag, None, end)``); restated exactly by a split like the others.
+    "CommonStockSharesOutstanding",
 )
+
+#: EPS tags (unit ``USD/shares``) used as corroborating split evidence only
+#: (SPEC Sec.33b): a split divides EPS, so the ratio is ``old / new``.
+_EPS_TAGS = ("EarningsPerShareDiluted", "EarningsPerShareBasic")
+
+#: Smallest ``|EPS|`` (both old and new) an EPS pair may have to be compared;
+#: near-zero EPS makes the rounded ratio meaningless (SPEC Sec.33b).
+_EPS_MIN_ABS = 0.10
+
+#: Rounding half-width of reported EPS (one cent is 0.01), used to widen the
+#: ratio tolerance per pair: ``0.005 + 0.005/|old| + 0.005/|new|`` (SPEC Sec.33b).
+_EPS_ROUNDING = 0.005
+
+#: Candidate kinds (SPEC Sec.33b acceptance needs >= 1 share-count period).
+_KIND_SHARE = "share"
+_KIND_EPS = "eps"
 
 #: Cover-page tag used, together with :data:`_DETECTION_TAGS`, to read one
 #: share-count level per filing (see :func:`_filing_share_levels`).
@@ -60,21 +86,28 @@ _MIN_CORROBORATING_PERIODS = 2
 SPLIT_SENSITIVE_CONCEPTS = {"SharesOutstanding": "multiply", "EPS": "divide"}
 
 
-def _snap_ratio(ratio: float) -> Optional[float]:
-    """Return the accepted split ratio ``ratio`` is within tolerance of, else ``None``."""
+def _snap_ratio(ratio: float, tolerance: float = _RATIO_TOLERANCE) -> Optional[float]:
+    """Return the accepted split ratio nearest to ``ratio`` within ``tolerance``, else ``None``.
+
+    ``tolerance`` is relative to the accepted ratio. When several accepted
+    ratios fall within it, the one with the smallest relative distance wins.
+    """
     if not ratio or ratio <= 0 or not math.isfinite(ratio):
         return None
+    best: Optional[float] = None
+    best_dist = 0.0
     for forward in _FORWARD_RATIOS:
         for candidate in (forward, 1.0 / forward):
-            if abs(ratio - candidate) <= _RATIO_TOLERANCE * candidate:
-                return candidate
-    return None
+            dist = abs(ratio - candidate) / candidate
+            if dist <= tolerance and (best is None or dist < best_dist):
+                best, best_dist = candidate, dist
+    return best
 
 
-def _rows(facts: dict, tag: str, taxonomy: str = "us-gaap") -> List[dict]:
-    """Rows of ``tag`` in the ``shares`` unit, or ``[]``."""
+def _rows(facts: dict, tag: str, taxonomy: str = "us-gaap", unit: str = "shares") -> List[dict]:
+    """Rows of ``tag`` in ``unit`` (default ``shares``), or ``[]``."""
     tag_data = (facts.get(taxonomy) or {}).get(tag) or {}
-    return list((tag_data.get("units") or {}).get("shares") or [])
+    return list((tag_data.get("units") or {}).get(unit) or [])
 
 
 def _visible(rows: List[dict], as_of_str: Optional[str]) -> List[dict]:
@@ -98,11 +131,15 @@ def _candidates(facts: dict, as_of_str: Optional[str]) -> List[dict]:
     each consecutive pair of filing dates is compared. A pair is a candidate
     when both values are positive and ``new / old`` snaps to an accepted
     ratio; the split then happened in the interval ``(old_filed, new_filed]``.
+    EPS pairs (SPEC Sec.33b) use ``old / new``, a tolerance widened by cent
+    rounding, and are marked ``kind="eps"``; share-count pairs ``kind="share"``.
     """
     out: List[dict] = []
-    for tag in _DETECTION_TAGS:
+    sources = [(t, _KIND_SHARE) for t in _DETECTION_TAGS] + [(t, _KIND_EPS) for t in _EPS_TAGS]
+    for tag, kind in sources:
         periods: Dict[Tuple[Optional[str], Optional[str]], Dict[str, float]] = {}
-        for row in _visible(_rows(facts, tag), as_of_str):
+        unit = "shares" if kind == _KIND_SHARE else "USD/shares"
+        for row in _visible(_rows(facts, tag, unit=unit), as_of_str):
             by_filed = periods.setdefault((row.get("start"), row.get("end")), {})
             # Several rows from the same filing date: keep the first in a
             # deterministic order so the comparison never depends on input order.
@@ -111,14 +148,21 @@ def _candidates(facts: dict, as_of_str: Optional[str]) -> List[dict]:
             dates = sorted(by_filed)
             for old_filed, new_filed in zip(dates, dates[1:]):
                 old, new = by_filed[old_filed], by_filed[new_filed]
-                if old <= 0 or new <= 0:
-                    continue
-                factor = _snap_ratio(new / old)
+                if kind == _KIND_SHARE:
+                    if old <= 0 or new <= 0:
+                        continue
+                    factor = _snap_ratio(new / old)
+                else:
+                    if old * new <= 0 or min(abs(old), abs(new)) < _EPS_MIN_ABS:
+                        continue
+                    tol = _EPS_ROUNDING + _EPS_ROUNDING / abs(old) + _EPS_ROUNDING / abs(new)
+                    # A split divides EPS: the share-multiplier is old / new.
+                    factor = _snap_ratio(old / new, tol)
                 if factor is None or factor == 1.0:
                     continue
                 out.append({
                     "factor": factor, "old_filed": old_filed, "new_filed": new_filed,
-                    "period": (tag, start, end),
+                    "period": (tag, start, end), "kind": kind,
                 })
     return out
 
@@ -129,10 +173,13 @@ def _cluster(candidates: List[dict]) -> List[dict]:
     Candidates with the same factor whose ``(old_filed, new_filed]`` intervals
     still intersect after merging describe one split; the event's window is
     that intersection. Events with fewer than
-    :data:`_MIN_CORROBORATING_PERIODS` distinct periods are dropped.
+    :data:`_MIN_CORROBORATING_PERIODS` distinct periods, or without at least
+    one share-count period (EPS-only, SPEC Sec.33b), are dropped.
     """
     events: List[dict] = []
-    for cand in sorted(candidates, key=lambda c: (c["new_filed"], c["old_filed"], c["factor"])):
+    for cand in sorted(
+        candidates, key=lambda c: (c["new_filed"], c["old_filed"], c["factor"], c["kind"], c["period"][0], str(c["period"][1]), str(c["period"][2])),
+    ):
         for event in events:
             if event["factor"] != cand["factor"]:
                 continue
@@ -141,13 +188,19 @@ def _cluster(candidates: List[dict]) -> List[dict]:
             if lo < hi:
                 event["old_until"], event["new_from"] = lo, hi
                 event["periods"].add(cand["period"])
+                if cand.get("kind") == _KIND_SHARE:
+                    event["share_periods"].add(cand["period"])
                 break
         else:
             events.append({
                 "factor": cand["factor"], "old_until": cand["old_filed"],
                 "new_from": cand["new_filed"], "periods": {cand["period"]},
+                "share_periods": {cand["period"]} if cand.get("kind") == _KIND_SHARE else set(),
             })
-    kept = [e for e in events if len(e["periods"]) >= _MIN_CORROBORATING_PERIODS]
+    kept = [
+        e for e in events
+        if len(e["periods"]) >= _MIN_CORROBORATING_PERIODS and e["share_periods"]
+    ]
     kept = [e for e in kept if not _is_composite(e, kept)]
     kept.sort(key=lambda e: (e["new_from"], e["old_until"]))
     return kept

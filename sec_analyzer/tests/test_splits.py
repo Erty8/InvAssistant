@@ -93,7 +93,8 @@ def test_detected_event_is_reported_with_its_basis_window():
         "factor": 10.0,
         "old_basis_until": "2025-01-27",
         "new_basis_from": "2026-01-23",
-        "corroborating_periods": 2,
+        # Restated diluted FY2023/FY2024 plus restated EPS FY2023/FY2024 (SPEC Sec.33b).
+        "corroborating_periods": 4,
     }]
 
 
@@ -233,3 +234,180 @@ def test_malformed_facts_never_raise():
     assert splits.detect_share_splits(garbage) is None
     assert splits.detect_share_splits({}) is None
     assert splits.detect_share_splits(None) is None
+
+
+# ---------------------------------------------------------------------------
+# SPEC.md Sec.33 -- split detection for multi-class filers (Alphabet shape):
+# no dei cover tag, no pre-split non-dimensional weighted-average facts, only
+# CommonStockSharesOutstanding instants and EarningsPerShare* restatements.
+# ---------------------------------------------------------------------------
+
+_CSO = "CommonStockSharesOutstanding"
+
+
+def _instant(end, val, accn, filed, form="10-K", fp="FY"):
+    return _cover(end, val, accn, filed, form=form, fp=fp)
+
+
+def _multiclass_facts(cso, eps, diluted=()):
+    us_gaap = {}
+    if cso:
+        us_gaap[_CSO] = {"units": {"shares": list(cso)}}
+    if eps:
+        us_gaap["EarningsPerShareDiluted"] = {"units": {"USD/shares": list(eps)}}
+    if diluted:
+        us_gaap[_DILUTED] = {"units": {"shares": list(diluted)}}
+    return {"entityName": "Multi Class Co", "cik": 2, "facts": {"us-gaap": us_gaap}}
+
+
+def _googl_cso():
+    return [
+        _instant("2019-12-31", 688_335_000, "A20", "2021-02-03"),
+        _instant("2020-12-31", 675_222_000, "A21", "2022-02-02"),
+        _instant("2021-12-31", 662_121_000, "A21", "2022-02-02"),
+        _instant("2021-12-31", 662_121_000, "Q122", "2022-04-27", form="10-Q", fp="Q1"),
+        _instant("2021-12-31", 13_242_000_000, "Q222", "2022-07-27", form="10-Q", fp="Q2"),
+        _instant("2021-12-31", 13_242_000_000, "A22", "2023-02-03"),
+        _instant("2022-12-31", 12_849_000_000, "A22", "2023-02-03"),
+    ]
+
+
+def _googl_eps():
+    return [
+        _annual(2019, 49.16, "A21", "2022-02-02"),
+        _annual(2020, 58.61, "A21", "2022-02-02"),
+        _annual(2021, 112.20, "A21", "2022-02-02"),
+        _annual(2020, 2.93, "A22", "2023-02-03"),
+        _annual(2021, 5.61, "A22", "2023-02-03"),
+        _annual(2022, 4.56, "A22", "2023-02-03"),
+        _quarter("2021-04-01", "2021-06-30", 27.26, "Q221", "2021-07-28", fp="Q2"),
+        _quarter("2021-04-01", "2021-06-30", 1.36, "Q222", "2022-07-27", fp="Q2"),
+    ]
+
+
+def _googl_facts(cso=None, eps=None):
+    return _multiclass_facts(
+        _googl_cso() if cso is None else cso,
+        _googl_eps() if eps is None else eps,
+        diluted=[_annual(2022, 13_159_000_000, "A22", "2023-02-03")],
+    )
+
+
+def test_multiclass_split_detected_from_balance_sheet_count_and_eps():
+    # Share-count candidate: CSO 2021-12-31, 662.121M -> 13,242M, ratio
+    #   13,242,000,000 / 662,121,000 = 20.0 exactly; window (2022-04-27, 2022-07-27].
+    # EPS candidates (old/new): FY2020 58.61/2.93 = 20.003, FY2021 112.20/5.61 = 20.0,
+    #   Q2'21 27.26/1.36 = 20.044; all within tol and windows (2022-02-02, 2023-02-03]
+    #   / (2021-07-28, 2022-07-27]; intersection with the CSO window is the CSO window.
+    # Distinct periods: CSO 2021-12-31, EPS FY2020, EPS FY2021, EPS Q2'21 = 4.
+    result = normalize_facts(_googl_facts())
+
+    assert result["share_splits"] == [{
+        "factor": 20.0,
+        "old_basis_until": "2022-04-27",
+        "new_basis_from": "2022-07-27",
+        "corroborating_periods": 4,
+    }]
+
+
+def test_multiclass_split_adjusts_old_eps_and_share_series():
+    result = normalize_facts(_googl_facts())
+
+    # EPS FY2019: 49.16 / 20 = 2.458 (only filed pre-split); FY2020 latest filing
+    # (2023-02-03) is post-split, 2.93 as reported (58.61/20 = 2.9305 is not used).
+    eps = to_annual_series(result, "EPS")
+    assert eps[2019] == pytest.approx(2.458)
+    assert eps[2020] == pytest.approx(2.93)
+    assert eps[2021] == pytest.approx(5.61)
+    assert eps[2022] == pytest.approx(4.56)
+
+    # Shares: FY2019 688,335,000 * 20 = 13,766,700,000; FY2020 675,222,000 * 20
+    # = 13,504,440,000; FY2021 already 13,242,000,000; FY2022 weighted diluted
+    # 13,159,000,000 (higher-priority tag than CSO) stays as filed.
+    shares = to_annual_series(result, "SharesOutstanding")
+    assert shares[2019] == pytest.approx(13_766_700_000)
+    assert shares[2020] == pytest.approx(13_504_440_000)
+    assert shares[2021] == pytest.approx(13_242_000_000)
+    assert shares[2022] == pytest.approx(13_159_000_000)
+
+
+def test_multiclass_eps_restatement_alone_is_not_a_split():
+    # EPS restated by exactly 20x in three periods, but no share-count period
+    # ever moves: an earnings restatement, not a split (SPEC 33b).
+    cso = [r for r in _googl_cso() if r["accn"] not in ("Q222",)
+           and not (r["accn"] == "A22" and r["end"] == "2021-12-31")]
+    result = normalize_facts(_googl_facts(cso=cso))
+
+    assert result["share_splits"] == []
+    assert to_annual_series(result, "EPS")[2019] == pytest.approx(49.16)
+
+
+def _one_cso_period_pair(ratio):
+    return [
+        _instant("2023-12-31", 100_000_000, "A23", "2024-02-01"),
+        _instant("2023-12-31", int(100_000_000 * ratio), "A24", "2025-02-01"),
+    ]
+
+
+def test_eps_pair_within_rounding_tolerance_corroborates():
+    # old 1.74 -> new 0.17: r = 1.74 / 0.17 = 10.2353
+    # tol = 0.005 + 0.005/1.74 + 0.005/0.17 = 0.005 + 0.002874 + 0.029412 = 0.037286
+    # |10.2353 / 10 - 1| = 0.0235 < tol  => counts as a factor-10 period.
+    # CSO 100M -> 1,000M (exactly 10) is the second distinct period.
+    eps = [_annual(2023, 1.74, "A23", "2024-02-01"), _annual(2023, 0.17, "A24", "2025-02-01")]
+    result = normalize_facts(_multiclass_facts(_one_cso_period_pair(10), eps))
+
+    assert len(result["share_splits"]) == 1
+    event = result["share_splits"][0]
+    assert event["factor"] == 10.0
+    assert event["corroborating_periods"] == 2
+
+
+def test_eps_pair_below_min_abs_threshold_does_not_count():
+    # min(|0.09|, |0.009|) = 0.009 < 0.10 => ignored even though the ratio is 10.
+    # Only the CSO period remains: 1 distinct period < 2 => no event.
+    eps = [_annual(2023, 0.09, "A23", "2024-02-01"), _annual(2023, 0.009, "A24", "2025-02-01")]
+    result = normalize_facts(_multiclass_facts(_one_cso_period_pair(10), eps))
+
+    assert result["share_splits"] == []
+
+
+def test_eps_pair_with_opposite_signs_does_not_count():
+    eps = [_annual(2023, -1.50, "A23", "2024-02-01"), _annual(2023, 0.15, "A24", "2025-02-01")]
+    result = normalize_facts(_multiclass_facts(_one_cso_period_pair(10), eps))
+
+    assert result["share_splits"] == []
+
+
+def test_eps_ratio_snaps_to_nearest_accepted_ratio():
+    # old 1.99 -> new 0.10: r = 19.9. tol = 0.005 + 0.005/1.99 + 0.005/0.10
+    # = 0.005 + 0.002513 + 0.05 = 0.057513. Within tol: 19 (|19.9/19-1| = 0.0474),
+    # 20 (0.005) and 21 (0.0524). Nearest is 20 => with CSO x20 one factor-20 event
+    # (a wrongly chosen 19 would not cluster with the 20x share period).
+    eps = [_annual(2023, 1.99, "A23", "2024-02-01"), _annual(2023, 0.10, "A24", "2025-02-01")]
+    result = normalize_facts(_multiclass_facts(_one_cso_period_pair(20), eps))
+
+    assert len(result["share_splits"]) == 1
+    event = result["share_splits"][0]
+    assert event["factor"] == 20.0
+    assert event["corroborating_periods"] == 2
+
+
+def test_multiclass_detection_is_order_independent():
+    import random
+
+    baseline = normalize_facts(_googl_facts())
+    for seed in (1, 2, 3):
+        rng = random.Random(seed)
+        cso, eps = _googl_cso(), _googl_eps()
+        rng.shuffle(cso)
+        rng.shuffle(eps)
+        shuffled = normalize_facts(_googl_facts(cso=cso, eps=eps))
+
+        assert shuffled["share_splits"] == baseline["share_splits"]
+        assert to_annual_series(shuffled, "EPS") == baseline_series(baseline, "EPS")
+        assert to_annual_series(shuffled, "SharesOutstanding") == baseline_series(baseline, "SharesOutstanding")
+
+
+def baseline_series(result, concept):
+    return to_annual_series(result, concept)

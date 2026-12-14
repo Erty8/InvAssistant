@@ -5637,3 +5637,94 @@ Balance sheets are still read from the latest fiscal year, so a large
 mid-year acquisition (Constellation/Calpine) shows pre-deal debt until the
 next 10-K. Revenue still prefers the ASC 606 contract-revenue tag, which
 understates total revenue for some filers (Sea Ltd, Constellation).
+
+
+## 33. Split detection for multi-class filers (WP17, amends Sec.29) — `normalize.splits`
+
+**Problem this fixes (measured, GOOGL, 2026-12-14).** Sec.29 detects splits
+only from restated non-dimensional weighted-average share counts. Alphabet
+reports its weighted-average counts per share class (dimensional facts, absent
+from companyfacts); the non-dimensional `WeightedAverageNumberOf*` tags exist
+only from FY2022 on, so the 20:1 split of July 2022 produced zero candidates
+and Sec.29's "known gap" applied. Result: `SharesOutstanding` FY2014–FY2020
+~675–696M next to 12,230–13,242M for FY2021+, `EPS` FY2019 `49.16` next to
+FY2025 `10.81`, history P/E ≈1.2–2.9 (FY2014–2019), P/S ≈0.3, P/FCF ≈1.5,
+EV/EBIT ≈0.2–1.1 (FY2014–2020). Every own-history percentile and the PEG
+history were inflated; GOOGL's multiples signal read `mixed` instead of
+`fair`.
+
+Alphabet does restate two non-dimensional facts the split touches:
+`CommonStockSharesOutstanding` (the balance-sheet count; FY2021 year-end
+`662.1M` in the 10-Q filed 2022-04-27, `13,242M` in the one filed
+2022-07-27) and `EarningsPerShareDiluted` / `EarningsPerShareBasic` (FY2021
+`112.20` → `5.61`, Q2'21 `27.26` → `1.36`, H1'21 `53.54` → `2.68`). Both are
+restatements of a closed period, so the Sec.29 principle (issuance never
+rewrites history) still holds.
+
+### 33a. Share-count detection sources
+
+`CommonStockSharesOutstanding` (unit `shares`, an instant: period key
+`(tag, None, end)`) joins the two weighted-average tags as a share-count
+detection source, with the same ratio list and 0.5% tolerance as Sec.29. It
+also feeds the per-filing share level (Sec.29 "Basis per filing") exactly
+like the weighted-average tags, i.e. only for filings without a cover-page
+count.
+
+### 33b. EPS as corroborating evidence (never sufficient alone)
+
+`EarningsPerShareDiluted` / `EarningsPerShareBasic` (unit `USD/shares`)
+periods are compared the same way, with the ratio inverted (a split divides
+EPS): `r = old / new`. A pair is a candidate only when
+
+- `old` and `new` have the same sign and `min(|old|, |new|) >= 0.10`, and
+- `r` is within `tol = 0.005 + 0.005 / |old| + 0.005 / |new|` (relative) of
+  an accepted split ratio (reported EPS is rounded to the cent). Among
+  accepted ratios within tolerance the NEAREST one (smallest relative
+  distance) is taken, so a loose tolerance can never pick 19 over 20.
+
+EPS candidates cluster with share-count candidates exactly as in Sec.29
+(same factor, intersecting windows; the window is the intersection).
+
+**Acceptance (replaces Sec.29's "at least 2 distinct restated periods").**
+An event is kept when it has at least 2 distinct restated periods AND at
+least one of them is a share-count period (Sec.29 tags or 33a). An
+EPS-only cluster is always dropped: an EPS restatement by a split-like
+ratio without any share-count restatement is an earnings restatement, not
+a split. Sec.29's composite guard is unchanged and runs after acceptance.
+`corroborating_periods` in `share_splits` counts every distinct period,
+EPS included.
+
+### 33c. Measured effect
+
+GOOGL (same raw cache, DB and price day, before vs. after): one event,
+factor 20, window `(2022-04-27, 2022-07-27)`, 15 corroborating periods (the
+balance-sheet count plus restated EPS periods). FY2014–FY2020 shares x20
+(FY2019 `688.3M` -> `13,767M`), FY2014–FY2019 EPS /20 (FY2019 `49.16` ->
+`2.458`); FY2020+ EPS and FY2021+ shares were already restated and are
+unchanged. History P/E FY2014–2019 becomes 23.7–57.9 (was 1.2–2.9), P/S
+5.3–7.1 (was 0.3), EV/EBIT 20.7–28.1 (was 0.2–1.1). Percentiles: P/E
+72.7 -> 36.4, EV/EBIT 91.7 -> 58.3, PEG 87.5 -> 75.0; P/S, P/FCF (91.7) and
+EV/EBITDA (80.0) unchanged, because today's P/S 8.3 and P/FCF 45.5 really
+are near the top of a clean 12-year history (only FY2025 is higher). The
+multiples signal stays `mixed` -- now a genuine split between earnings and
+sales/cash-flow multiples rather than an artifact -- and the DCF range and
+the EXPENSIVE / MEDIUM verdict are unchanged.
+
+Across the 66 cached companyfacts documents only three event lists change:
+Alphabet (new event above), NioCorp (new 1-for-10 reverse split, window
+`(2023-02-13, 2023-05-30)`, from restated balance-sheet counts), and
+ServiceNow (same 5:1 event, window narrowed from `(2025-04-23, 2026-01-29)`
+to `(2025-10-30, 2026-01-29)` by its restated balance-sheet count). AVGO,
+NVDA, AAPL, AMZN, TSLA, NFLX and every other filer keep exactly the Sec.29
+factors and windows; NVDA's and AVGO's valuation output is identical.
+
+### Scope
+
+In: `normalize/splits.py` (detection sources, EPS corroboration, acceptance
+rule). Out: application (`apply_split_basis`), `normalize_facts` wiring, the
+`share_splits` shape, the as-of limitation, and the XBRL
+`StockholdersEquityNoteStockSplitConversionRatio1` fact (not used: Alphabet's
+carries announcement as well as effective dates, and restatements already
+locate the split). The Sec.29 "known gaps" bullet on dimensional-only
+filers is superseded for filers that report a non-dimensional balance-sheet
+count or EPS; a filer with neither stays undetected.
